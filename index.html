@@ -9,6 +9,7 @@
   <meta property="og:description" content="7 مراحل متسلسلة من رفع البحث حتى التحميل النهائي الكامل مع تنزيل تلقائي لملفات كل مرحلة." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <style>
     :root {
       --bg-canvas: #F6F3EE;
@@ -251,7 +252,7 @@
             <h3 class="text-sm font-extrabold text-slate-900" data-i18n="s1_text_title">النص الأصلي للبحث (للمقارنة وفحص الاقتباس)</h3>
             <span id="s1-word-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800">0 words</span>
           </div>
-          <textarea id="s1-original-text" rows="6" dir="auto" class="w-full rounded-2xl border border-[#DDD6C9] p-3.5 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Paste your manuscript text or abstract here..."></textarea>
+          <textarea id="s1-original-text" rows="6" dir="auto" class="w-full rounded-2xl border border-[#DDD6C9] p-3.5 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="سيُملأ هذا المربع تلقائياً عند رفع ملف Word (.docx) أو يمكنك لصق نص بحثك هنا مباشرة..."></textarea>
         </div>
 
         <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
@@ -718,7 +719,7 @@
         rail_zip_lbl: "تحميل كل الملفات (ZIP)", rail_zip_sub: "7 ملفات منظمة ومسمّاة بحسب استخدامها",
         stage_file_chip_lbl: "ملف هذه المرحلة (يُنزَّل تلقائياً)", preview_btn: "معاينة",
         stage_prog_lbl: "تقدم هذه المرحلة", instructions_title: "التعليمات المطلوبة لإكمال هذه المرحلة والانتقال للتالية",
-        s1_upload_title: "ارفع ملف بحثك الأصلي (أو استخدم النص المحمّل)", s1_upload_sub: "يُحفظ ملفك داخل المتصفح (IndexedDB) وتُقرأ ملفات .txt/.md تلقائياً.",
+        s1_upload_title: "ارفع ملف بحثك الأصلي (أو استخدم النص المحمّل)", s1_upload_sub: "يدعم قراءة ملفات Word (.docx) و.txt و.md بالكامل داخل المتصفح، مع استخراج الملخص والمراجع وملاحظات التدقيق تلقائياً.",
         upload_btn: "رفع ملف من جهازك", s1_text_title: "النص الأصلي للبحث (للمقارنة وفحص الاقتباس)", s1_meta_title: "البيانات الأساسية للبحث",
         meta_disc: "التخصص", meta_index: "الفهرسة", meta_apc: "ميزانية النشر ($)", meta_year: "سنة البيانات",
         s2_title: "قرارات التدقيق اللغوي والبيانات (Claude)", s2_sub: "اقبل أو ارفض كل تعديل؛ عند البت في جميع التعديلات تفتح المرحلة 3.",
@@ -757,7 +758,7 @@
         rail_zip_lbl: "Download All Files (ZIP)", rail_zip_sub: "7 named files organized by purpose",
         stage_file_chip_lbl: "Stage file (auto-downloads)", preview_btn: "Preview",
         stage_prog_lbl: "Stage Progress", instructions_title: "Required steps to complete this stage & unlock the next",
-        s1_upload_title: "Upload your original manuscript (or use loaded text)", s1_upload_sub: "Stored in browser (IndexedDB). Reads .txt/.md automatically.",
+        s1_upload_title: "Upload your original manuscript (or use loaded text)", s1_upload_sub: "Reads full Word (.docx), .txt & .md files right in your browser, auto-extracting Abstract, References & Proofreading notes.",
         upload_btn: "Upload from Device", s1_text_title: "Original Manuscript Text (Baseline)", s1_meta_title: "Basic Paper Details",
         meta_disc: "Discipline", meta_index: "Indexing", meta_apc: "Budget ($)", meta_year: "Data Year",
         s2_title: "Proofreading & Data Audit (Claude)", s2_sub: "Accept or reject every edit to unlock Stage 3.",
@@ -803,7 +804,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg; t.classList.remove("hidden");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => t.classList.add("hidden"), 3000);
+      showToast._t = setTimeout(() => t.classList.add("hidden"), 4500);
     }
     function copyText(txt) {
       if (navigator.clipboard && window.isSecureContext) {
@@ -981,20 +982,48 @@
       };
     }
 
-    let state = { lang: "ar", autoDownload: true, activePaperId: "paper-demo-1", papers: [makeDemoPaper()] };
+    function makeCleanRealStarter() {
+      return {
+        id: `paper-real-${Date.now()}`,
+        runId: "RUN-2026-0001",
+        title: "ارفع ملف بحثك (.docx) للبدء",
+        criteria: { discipline: "", indexing: "Scopus & WoS (Q1/Q2)", maxApc: "0-100", dataYear: "2026" },
+        currentStage: 0, maxUnlockedStage: 0, completedStages: [],
+        files: [],
+        originalText: "", revisedText: "", abstractText: "", runningTitle: "",
+        selectedJournalId: null, qFilter: "ALL",
+        editsData: [], editDecisions: {},
+        checklist: [
+          { id: "c1", ok: false, ar: "الملخص منظم ≤ 250 كلمة", en: "Structured abstract ≤ 250 words" },
+          { id: "c2", ok: false, ar: "العنوان المختصر ≤ 30 حرفاً", en: "Running title ≤ 30 chars" },
+          { id: "c3", ok: false, ar: "المتن الأساسي ≤ 3,000 كلمة (يُفحص تلقائياً)", en: "Main body ≤ 3,000 words (auto-checked)" },
+          { id: "c4", ok: false, ar: "فحص الجداول والأشكال (≤ 5 عناصر)", en: "Tables & figures ≤ 5 items" },
+          { id: "c5", ok: false, ar: "فصل ملف End Matter وإخفاء الهوية للتحكيم", en: "Separate End Matter & anonymize" }
+        ],
+        refAudit: [], plagiarism: { scannedAt: null, score: null }, finalApproved: false,
+        publishMeta: { author: "", email: "", affiliation: "", irb: "", coi: "No competing interests / No external funding", reviewers: "" },
+        chatHistory: [{ role: "assistant", text_ar: "أهلاً بك في الوضع **الحقيقي** لـ ScholarFlow Studio!\nارفع ملف بحثك بصيغة **Word (.docx)** في المرحلة 1 وسأقرأ النص كاملاً وأستخرج الملخص والمراجع وملاحظات التدقيق تلقائياً.", text_en: "Welcome to **Live Production Mode**! Upload your real **.docx** file in Stage 1 to extract full text, abstract, references, and proofreading notes automatically." }],
+        logs: [{ ts: new Date().toISOString(), stage: "00_init", msg_ar: "بدء مساحة عمل حقيقية جديدة (بدون بيانات تجريبية)", msg_en: "Initialized real empty workspace" }]
+      };
+    }
+
+    let state = { lang: "ar", autoDownload: true, activePaperId: "", papers: [] };
+    const _starter = makeCleanRealStarter();
+    state.activePaperId = _starter.id;
+    state.papers = [_starter];
     let pendingCloseId = null;
     let pendingReplaceRefId = null;
     let previewStageKey = null;
 
     try {
-      const saved = localStorage.getItem("scholarflow_v3_stages");
+      const saved = localStorage.getItem("scholarflow_real_v4");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.papers) && parsed.papers.length) state = parsed;
       }
     } catch {}
 
-    function save() { try { localStorage.setItem("scholarflow_v3_stages", JSON.stringify(state)); } catch {} }
+    function save() { try { localStorage.setItem("scholarflow_real_v4", JSON.stringify(state)); } catch {} }
     function getP() { return state.papers.find(x => x.id === state.activePaperId) || state.papers[0]; }
     function logEvent(p, stage, msg_ar, msg_en) { p.logs.unshift({ ts: new Date().toISOString(), stage, msg_ar, msg_en }); }
 
@@ -1651,18 +1680,147 @@
     document.getElementById("download-all-zip-btn").addEventListener("click", downloadAllZip);
     document.getElementById("rail-zip-btn").addEventListener("click", downloadAllZip);
 
+    // Real in-browser document extraction (.docx via mammoth.js + .txt/.md)
+    async function extractFileText(file) {
+      if (/\.docx$/i.test(file.name)) {
+        if (window.mammoth && typeof window.mammoth.extractRawText === "function") {
+          const buf = await file.arrayBuffer();
+          const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+          return (res && res.value ? res.value : "").trim();
+        }
+        return "";
+      }
+      if (/\.(txt|md|csv)$/i.test(file.name)) {
+        return (await file.text()).trim();
+      }
+      return "";
+    }
+
+    function autoAnalyzeRealManuscript(p, fileName, rawText) {
+      const text = (rawText || "").trim();
+      if (!text) return { words: 0, refsFound: 0, editsFound: 0 };
+
+      p.originalText = text;
+      p.revisedText = text;
+      const cleanTitle = fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+      if (!p.title || p.title.includes("ارفع ملف بحثك")) p.title = cleanTitle || p.title;
+
+      const words = text.split(/\s+/).filter(Boolean).length;
+
+      // 1. Auto-extract Abstract
+      const absMatch = text.match(/(?:^|\n)\s*(?:abstract|الملخص)\s*[:\n]+([\s\S]{60,2600}?)(?:\n\s*(?:keywords|key words|introduction|background|1\.|الكلمات المفتاحية|المقدمة)\b|$)/i);
+      if (absMatch && absMatch[1]) {
+        p.abstractText = absMatch[1].trim();
+        const absWords = p.abstractText.split(/\s+/).filter(Boolean).length;
+        const c1 = p.checklist.find(c => c.id === "c1");
+        if (c1) c1.ok = absWords > 20 && absWords <= 250;
+      } else if (!p.abstractText) {
+        p.abstractText = text.slice(0, 1200).trim();
+      }
+      p.runningTitle = (p.title || "").slice(0, 30);
+      const c2 = p.checklist.find(c => c.id === "c2");
+      if (c2) c2.ok = p.runningTitle.length > 0 && p.runningTitle.length <= 30;
+      const c3 = p.checklist.find(c => c.id === "c3");
+      if (c3) c3.ok = words > 0 && words <= 3000;
+
+      // 2. Auto-extract References & real DOIs
+      const refSecMatch = text.match(/(?:^|\n)\s*(?:references|bibliography|works cited|المراجع|قائمة المراجع)\s*[:\n]+([\s\S]+)$/i);
+      const foundRefs = [];
+      if (refSecMatch && refSecMatch[1]) {
+        const lines = refSecMatch[1].split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 25);
+        lines.slice(0, 40).forEach((ln, i) => {
+          const doiMatch = ln.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i);
+          const doi = doiMatch ? doiMatch[0].replace(/[.,;)]+$/, "") : "";
+          foundRefs.push({
+            id: `ref-real-${Date.now()}-${i}`,
+            num: i + 1,
+            status: doi ? "verified" : "warn",
+            title_ar: `المرجع #${i + 1} ${doi ? "(يحتوي DOI — اضغط للتحقق)" : "(بدون DOI)"}`,
+            title_en: `Ref #${i + 1} ${doi ? "(Has DOI — click to verify)" : "(Missing DOI)"}`,
+            citation: ln,
+            doi,
+            note_ar: doi ? "تم استخراجه تلقائياً من ملفك. اضغط زر DOI للتحقق عبر Crossref." : "لا يوجد DOI في هذا السطر. يمكنك استبداله أو إضافة DOI.",
+            note_en: doi ? "Extracted from your file. Click DOI to verify via Crossref." : "No DOI detected. You can add one or Replace."
+          });
+        });
+      }
+      if (foundRefs.length) p.refAudit = foundRefs;
+
+      // 3. Auto-run REAL proofreading checks on the uploaded manuscript
+      const autoEdits = [];
+      const addEdit = (section, orig, rev, ar, en) => {
+        if (autoEdits.length >= 25) return;
+        autoEdits.push({
+          id: `AUTO-${String(autoEdits.length + 1).padStart(4, "0")}`,
+          agent: "Auto-Audit",
+          section, original: orig, revised: rev, reason_ar: ar, reason_en: en
+        });
+      };
+
+      // Check missing space after colon (e.g. "word:Word")
+      const colonHits = text.match(/[A-Za-z]{2,}:[A-Za-z]{2,}/g) || [];
+      [...new Set(colonHits)].slice(0, 6).forEach(h => addEdit("Formatting", h, h.replace(":", ": "), "إضافة مسافة بعد النقطتين", "Add space after colon"));
+
+      // Check repeated consecutive words (e.g. "the the")
+      const dupHits = text.match(/\b([A-Za-z]{2,})\s+\1\b/gi) || [];
+      [...new Set(dupHits)].slice(0, 6).forEach(h => {
+        const w = h.split(/\s+/)[0];
+        addEdit("Grammar", h, w, "تكرار لفظي متتالٍ لكلمة واحدة", "Duplicate consecutive word");
+      });
+
+      // Check double spaces
+      if (/  {2,}/.test(text)) addEdit("Spacing", "Multiple consecutive spaces", "Single space", "وجود مسافات مزدوجة داخل النص", "Extra consecutive spaces detected");
+
+      // Check year consistency across text
+      const years = [...new Set((text.match(/\b(201[5-9]|202[0-9])\b/g) || []))].sort();
+      if (years.length > 2) addEdit("Dates", `Years detected: ${years.join(", ")}`, "Verify active study/data collection year", "التأكد من اتساق سنوات جمع البيانات والنشر", "Confirm consistency of study years");
+
+      // Check boilerplate phrases from similarity list
+      BOILERPLATE_PATTERNS.forEach(bp => {
+        const re = new RegExp(bp.phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        const m = text.match(re);
+        if (m) addEdit("Style", m[0], bp.suggestion, bp.ar, bp.en);
+      });
+
+      p.editsData = autoEdits;
+      p.editDecisions = {};
+      const sim = analyzeSim(p);
+      p.plagiarism.score = sim.score;
+      p.plagiarism.scannedAt = new Date().toISOString();
+
+      return { words, refsFound: foundRefs.length, editsFound: autoEdits.length };
+    }
+
     // Stage 1 inputs
     document.getElementById("stage1-file-input").addEventListener("change", async e => {
       const p = getP();
-      for (const f of Array.from(e.target.files || [])) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(state.lang === "ar" ? "جارٍ قراءة وتحليل ملفك بالكامل..." : "Reading & analyzing your real file...");
+      let summary = null;
+      for (const f of files) {
         const fid = `f-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         const ok = await saveBlob(fid, f);
         p.files.unshift({ id: fid, name: f.name, size: f.size, storedInDb: ok });
-        if (/\.(txt|md|csv)$/i.test(f.name) && f.size < 400000) {
-          try { const t = await f.text(); if (t.trim().length > 20) { p.originalText = t.trim(); p.revisedText = t.trim(); } } catch {}
+        try {
+          const extracted = await extractFileText(f);
+          if (extracted && extracted.length > 20) {
+            summary = autoAnalyzeRealManuscript(p, f.name, extracted);
+          }
+        } catch (err) {
+          logEvent(p, "01_upload_warn", `تعذرت قراءة النص الداخلي من ${f.name}`, `Could not extract text from ${f.name}`);
         }
       }
-      e.target.value = ""; save(); render(); showToast(state.lang === "ar" ? "تم حفظ الملف داخل المتصفح ✓" : "Saved ✓");
+      e.target.value = "";
+      save();
+      render();
+      if (summary) {
+        showToast(state.lang === "ar"
+          ? `✅ تمت قراءة ${summary.words} كلمة من ملفك الحقيقي • استُخرج ${summary.refsFound} مرجع و${summary.editsFound} ملاحظة تدقيق!`
+          : `✅ Read ${summary.words} words • Extracted ${summary.refsFound} refs & ${summary.editsFound} audit notes!`);
+      } else {
+        showToast(state.lang === "ar" ? "تم حفظ الملف ✓ (لقراءة النص تلقائياً ارفع .docx أو .txt أو ألصق النص)" : "File saved ✓ (use .docx/.txt for auto-extraction)");
+      }
     });
     document.getElementById("s1-original-text").addEventListener("input", e => { const p = getP(); p.originalText = e.target.value; if (!p.revisedText) p.revisedText = e.target.value; save(); document.getElementById("s1-word-badge").textContent = `${p.originalText.trim().split(/\s+/).filter(Boolean).length} words`; });
     ["meta-discipline", "meta-indexing", "meta-apc", "meta-year"].forEach(id => document.getElementById(id).addEventListener("input", () => {
@@ -1743,7 +1901,7 @@
       const t = document.getElementById("np-title").value.trim(); if (!t) return;
       const fs = document.getElementById("np-file").files;
       const np = makeBlankPaper(t, document.getElementById("np-disc").value, document.getElementById("np-author").value, fs);
-      if (fs?.length) { for (let i = 0; i < fs.length; i++) { await saveBlob(np.files[i].id, fs[i]); if (/\.(txt|md)$/i.test(fs[i].name)) { try { const txt = await fs[i].text(); np.originalText = txt; np.revisedText = txt; } catch {} } } }
+      if (fs?.length) { for (let i = 0; i < fs.length; i++) { await saveBlob(np.files[i].id, fs[i]); try { const txt = await extractFileText(fs[i]); if (txt && txt.length > 20) autoAnalyzeRealManuscript(np, fs[i].name, txt); } catch {} } }
       state.papers.unshift(np); state.activePaperId = np.id;
       document.getElementById("new-paper-modal").classList.add("hidden"); save(); render(); togglePapers(false);
     });
