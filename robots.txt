@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nawa5.github.io/scholarflow-ai/sitemap.xml

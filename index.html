@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarFlow AI | منصة مستقلة لإدارة وأتمتة الأبحاث العلمية</title>
+  <meta name="description" content="منصة ScholarFlow AI لإدارة عدة أبحاث علمية في نوافذ معزولة ومستقلة تماماً: رفع الملفات، التدقيق اللغوي (Claude)، مطابقة المجلات Q1/Q2 (Gemini)، التنسيق والمراجع (GPT-4o)، والنشر الإلكتروني." />
+  <meta name="keywords" content="أتمتة البحث العلمي, إدارة الأبحاث, تدقيق لغوي أكاديمي, مطابقة المجلات العلمية, Scopus, Web of Science, ScholarFlow AI" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ScholarFlow AI — Isolated Multi-Paper Academic Publishing Studio" />
+  <meta property="og:description" content="Run multiple manuscripts in strictly isolated workspaces with independent file vaults, AI agent outputs, and audit logs." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ScholarFlow AI",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "inLanguage": ["ar", "en"],
+    "description": "Multi-agent academic publishing workspace supporting strictly isolated paper windows, per-paper file uploads, proofreading, journal matching, formatting, and audit logging.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --accent: #0f766e; --accent-soft: #f0fdfa; --accent-border: #99f6e4; }
+    html[lang="ar"] body { font-family: 'Cairo', 'Inter', system-ui, sans-serif; }
+    html[lang="en"] body { font-family: 'Inter', 'Cairo', system-ui, sans-serif; }
+    .accent-bg { background-color: var(--accent); }
+    .accent-soft { background-color: var(--accent-soft); }
+    .accent-text { color: var(--accent); }
+    .accent-border { border-color: var(--accent-border); }
+    .tab-active { background-color: var(--accent); color: #ffffff; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14); }
+    .dropzone-active { border-color: var(--accent) !important; background-color: var(--accent-soft) !important; }
+    .code-box { direction: ltr; text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .toast-enter { animation: slideUp 0.22s ease-out; }
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 inset-x-0 z-50 flex justify-center pointer-events-none px-4"></div>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-40 bg-slate-950 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="toggle-sidebar-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition shrink-0">
+          <i data-lucide="panel-right-open" class="w-4 h-4 text-teal-400"></i>
+          <span data-i18n="sidebar_toggle_btn" class="hidden sm:inline">نوافذ الأبحاث</span>
+          <span id="sidebar-count-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-teal-600 text-white font-bold">1</span>
+        </button>
+        <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shrink-0 shadow-inner">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-base sm:text-lg leading-tight truncate">ScholarFlow AI</div>
+          <div id="brand-sub" class="text-[11px] text-slate-400 truncate">استوديو الأبحاث المعزولة متعدد الوكلاء</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="isolation-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold bg-slate-900 text-emerald-300 border border-slate-700 px-2.5 py-1 rounded-full">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span id="isolation-badge-text">بيانات معزولة · RUN-2026-0001</span>
+        </span>
+        <button id="lang-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition">
+          <i data-lucide="globe" class="w-4 h-4 text-teal-400"></i>
+          <span id="lang-label">English</span>
+        </button>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- Sidebar Backdrop (for overlay mode) -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]"></div>
+
+  <!-- Collapsible Side Drawer for Isolated Paper Windows -->
+  <aside id="papers-sidebar" class="hidden fixed top-0 bottom-0 start-0 z-50 w-80 max-w-[88vw] bg-slate-950 text-white border-e border-slate-800 shadow-2xl flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="folder-kanban" class="w-4 h-4 text-teal-400"></i>
+        <span class="font-bold text-sm" data-i18n="sidebar_title">قائمة نوافذ الأبحاث</span>
+      </div>
+      <button id="close-sidebar-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition" aria-label="Close sidebar">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="p-3 border-b border-slate-800">
+      <button id="new-paper-btn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl accent-bg hover:opacity-90 text-white text-xs font-bold transition shadow-sm">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span data-i18n="new_paper_btn">نافذة بحث جديد</span>
+      </button>
+    </div>
+    <div id="paper-tabs-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+    <div class="p-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed" data-i18n="sidebar_footer_note">
+      كل نافذة معزولة ببياناتها وملفاتها؛ اضغط على أي بحث للتنقل واستكمال مراحل العمل.
+    </div>
+  </aside>
+
+  <!-- Active Paper Context Banner -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="active-run-pill" class="px-2.5 py-0.5 rounded-full font-mono font-bold accent-soft accent-text border accent-border">RUN-2026-0001</span>
+            <span id="active-field-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold"></span>
+            <span class="inline-flex items-center gap-1 text-[11px] text-slate-500">
+              <i data-lucide="lock" class="w-3 h-3"></i>
+              <span data-i18n="isolated_hint">كل البيانات والملفات هنا مستقلة تماماً عن النوافذ الأخرى</span>
+            </span>
+          </div>
+          <h1 id="active-paper-title" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug"></h1>
+          <div id="active-paper-stats" class="flex flex-wrap gap-2 text-[11px] text-slate-600 pt-0.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl accent-bg hover:opacity-90 text-white text-xs font-bold cursor-pointer transition shadow-sm overflow-hidden">
+            <i data-lucide="upload-cloud" class="w-4 h-4 pointer-events-none"></i>
+            <span data-i18n="quick_upload_btn" class="pointer-events-none">رفع ملف لهذه النافذة</span>
+            <input id="quick-file-upload" type="file" multiple aria-label="Upload file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-base" />
+          </div>
+          <button id="export-paper-json-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span data-i18n="export_paper_btn">تصدير بيانات البحث</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart Pipeline Stepper (Per Paper) -->
+      <div id="pipeline-stepper" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Sub-Navigation Tabs -->
+    <nav aria-label="Workspace Tabs" class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+      <button type="button" data-tab="overview" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span data-i18n="tab_overview">النظرة العامة</span>
+      </button>
+      <button type="button" data-tab="files" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="folder-up" class="w-4 h-4"></i>
+        <span data-i18n="tab_files">ملفات البحث</span>
+        <span id="files-count-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+      </button>
+      <button type="button" data-tab="claude" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="spell-check" class="w-4 h-4"></i>
+        <span data-i18n="tab_claude">التدقيق (Claude)</span>
+      </button>
+      <button type="button" data-tab="gemini" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="search-check" class="w-4 h-4"></i>
+        <span data-i18n="tab_gemini">المجلات (Gemini)</span>
+      </button>
+      <button type="button" data-tab="gpt4o" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="file-code-2" class="w-4 h-4"></i>
+        <span data-i18n="tab_gpt4o">التنسيق والمراجع (GPT-4o)</span>
+      </button>
+      <button type="button" data-tab="publish" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="send" class="w-4 h-4"></i>
+        <span data-i18n="tab_publish">النشر والمراسلات</span>
+      </button>
+      <button type="button" data-tab="logs" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="history" class="w-4 h-4"></i>
+        <span data-i18n="tab_logs">السجل الزمني</span>
+      </button>
+      <button type="button" data-tab="seo" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+        <i data-lucide="rocket" class="w-4 h-4"></i>
+        <span data-i18n="tab_seo">الاستضافة وSEO</span>
+      </button>
+    </nav>
+
+    <!-- OVERVIEW TAB -->
+    <section id="panel-overview" class="tab-panel space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500" data-i18n="kpi_progress">إنجاز هذه النافذة</div>
+          <div id="kpi-progress-val" class="text-2xl font-extrabold mt-1 accent-text">0%</div>
+          <div id="kpi-progress-sub" class="text-[11px] text-slate-400 mt-0.5"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500" data-i18n="kpi_files">الملفات المرفوعة</div>
+          <div id="kpi-files-val" class="text-2xl font-extrabold mt-1 text-slate-900">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="kpi_files_sub">محفوظة داخل هذه النافذة فقط</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500" data-i18n="kpi_edits">مراجعات التدقيق</div>
+          <div id="kpi-edits-val" class="text-2xl font-extrabold mt-1 text-slate-900">0 / 0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="kpi_edits_sub">بطاقات تمت مراجعتها</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500" data-i18n="kpi_journal">المجلة المختارة</div>
+          <div id="kpi-journal-val" class="text-sm font-bold mt-2 text-slate-900 leading-tight">—</div>
+          <div id="kpi-logs-sub" class="text-[11px] text-slate-400 mt-0.5"></div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="settings-2" class="w-4 h-4 accent-text"></i>
+            <span data-i18n="criteria_card_title">إعدادات ومعايير هذا البحث (معزولة لكل نافذة)</span>
+          </h2>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-500 font-semibold mb-1" data-i18n="lbl_discipline">التخصص العلمي</label>
+              <input id="paper-discipline-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-semibold mb-1" data-i18n="lbl_indexing">الفهرسة والربع المطلوب</label>
+              <input id="paper-indexing-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-semibold mb-1" data-i18n="lbl_max_apc">الحد الأقصى لرسوم النشر ($)</label>
+              <input id="paper-apc-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-semibold mb-1" data-i18n="lbl_data_year">سنة جمع البيانات / النسخة</label>
+              <input id="paper-year-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500" data-i18n="auto_save_hint">أي تعديل يُحفظ فوراً داخل هذه النافذة وحدها دون التأثير على أي بحث آخر.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="folder-kanban" class="w-4 h-4 accent-text"></i>
+            <span data-i18n="all_windows_summary">ملخص جميع نوافذ الأبحاث المفتوحة</span>
+          </h2>
+          <div id="all-windows-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILES VAULT TAB -->
+    <section id="panel-files" class="tab-panel hidden space-y-4">
+      <div id="file-dropzone" class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center transition space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl accent-soft accent-text flex items-center justify-center">
+          <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1">
+          <h2 class="font-bold text-base text-slate-900" data-i18n="drop_title">اسحب وأفلت ملفات هذا البحث هنا</h2>
+          <p class="text-xs text-slate-500" data-i18n="drop_sub">يدعم Word (.docx)، PDF، Excel (.xlsx)، CSV، LaTeX (.tex)، BibTeX (.bib)، والصور.</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <select id="upload-category-select" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold">
+            <option value="Manuscript">Manuscript / المتن الرئيسي</option>
+            <option value="End Matter">End Matter / الإقرارات</option>
+            <option value="Dataset">Dataset / البيانات الخام</option>
+            <option value="Figures">Figures & Tables / الأشكال</option>
+            <option value="References">References (.bib) / المراجع</option>
+            <option value="Cover Letter">Cover Letter / خطاب التغطية</option>
+          </select>
+          <div class="relative inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl accent-bg hover:opacity-90 text-white text-xs font-bold cursor-pointer transition overflow-hidden">
+            <i data-lucide="file-plus-2" class="w-4 h-4 pointer-events-none"></i>
+            <span data-i18n="browse_files_btn" class="pointer-events-none">اختيار ملفات من الجهاز أو الهاتف</span>
+            <input id="vault-file-input" type="file" multiple aria-label="Browse files" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-base" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-sm" data-i18n="vault_list_title">خزنة ملفات هذه النافذة</h3>
+          <span class="text-[11px] text-slate-500" id="vault-run-label"></span>
+        </div>
+        <div id="vault-files-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- CLAUDE PROOFREADING TAB -->
+    <section id="panel-claude" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold" data-i18n="claude_heading">بطاقات التدقيق والمقارنة (Claude)</h2>
+          <p class="text-xs text-slate-500 mt-1" data-i18n="claude_sub">تخص هذه البطاقات البحث النشط فقط؛ يمكنك إضافة ملاحظة أو تعديل جديد يدوياً.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="add-edit-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span data-i18n="add_edit_btn">إضافة ملاحظة تدقيق</span>
+          </button>
+          <button id="accept-all-edits" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition" data-i18n="accept_all">قبول الكل</button>
+          <button id="reset-edits" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" data-i18n="reset_all">إعادة الضبط</button>
+        </div>
+      </div>
+      <div id="edits-list" class="space-y-3"></div>
+    </section>
+
+    <!-- GEMINI JOURNALS TAB -->
+    <section id="panel-gemini" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold" data-i18n="gemini_heading">المجلات المطابقة لمعايير هذا البحث (Gemini)</h2>
+          <p id="gemini-criteria-subtitle" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-qfilter="ALL" class="q-filter px-3 py-1.5 rounded-lg text-xs font-bold">ALL</button>
+          <button type="button" data-qfilter="Q1" class="q-filter px-3 py-1.5 rounded-lg text-xs font-bold">Q1</button>
+          <button type="button" data-qfilter="Q2" class="q-filter px-3 py-1.5 rounded-lg text-xs font-bold">Q2</button>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-100 text-slate-700 text-xs">
+            <tr>
+              <th class="p-3.5 text-start" data-i18n="th_journal">المجلة والناشر</th>
+              <th class="p-3.5 text-start" data-i18n="th_quartile">الربع والفهرسة</th>
+              <th class="p-3.5 text-start" data-i18n="th_cost">التكلفة</th>
+              <th class="p-3.5 text-start" data-i18n="th_speed">سرعة القبول</th>
+              <th class="p-3.5 text-start" data-i18n="th_action">الاعتماد</th>
+            </tr>
+          </thead>
+          <tbody id="journals-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GPT-4o FORMATTING & REFS TAB -->
+    <section id="panel-gpt4o" class="tab-panel hidden space-y-5">
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-lg font-bold" data-i18n="gpt_checklist_title">قائمة تحقق التنسيق (تفاعلية لكل بحث)</h2>
+          <div id="format-checklist" class="space-y-2 text-xs sm:text-sm"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold" data-i18n="gpt_abstract_title">الملخص المنظم لهذا البحث (قابل للتعديل)</h2>
+            <button id="copy-abstract" type="button" class="px-3 py-1.5 rounded-lg accent-bg text-white text-xs font-bold inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span data-i18n="copy_btn">نسخ</span>
+            </button>
+          </div>
+          <textarea id="abstract-editor" rows="10" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800"></textarea>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span id="abstract-word-count">0 words</span>
+            <input id="running-title-input" type="text" dir="ltr" placeholder="Running title (≤ 30 chars)" class="w-60 rounded-lg border border-slate-300 px-2 py-1 text-[11px]" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h3 class="text-base font-bold" data-i18n="ref_audit_title">تقرير التحقق من المراجع (خاص بهذه النافذة فقط)</h3>
+        <div id="ref-audit-list" class="space-y-2.5 text-xs sm:text-sm"></div>
+      </div>
+    </section>
+
+    <!-- PUBLISH TAB -->
+    <section id="panel-publish" class="tab-panel hidden space-y-5">
+      <div class="grid lg:grid-cols-2 gap-5">
+        <form id="publish-form" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h2 class="text-lg font-bold" data-i18n="pub_form_title">بيانات التقديم وخطاب التغطية</h2>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_author">اسم المؤلف المراسل</label>
+              <input id="corresponding-author" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_email">البريد الإلكتروني</label>
+              <input id="author-email" type="email" required placeholder="author@university.edu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_affiliation">الجهة / الجامعة</label>
+            <input id="author-affiliation" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_irb">رقم الموافقة الأخلاقية (IRB)</label>
+              <input id="irb-number" type="text" placeholder="IRB-2026-XXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_coi">تضارب المصالح والتمويل</label>
+              <input id="coi-status" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_reviewers">محكّمان مقترحان</label>
+            <textarea id="suggested-reviewers" rows="2" placeholder="1. Dr. Name - email@uni.edu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl accent-bg hover:opacity-90 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition">
+            <i data-lucide="file-check" class="w-4 h-4"></i>
+            <span data-i18n="gen_cover_btn">حفظ وتوليد خطاب التغطية</span>
+          </button>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold" data-i18n="cover_letter_title">مسودة خطاب التغطية (Cover Letter)</h2>
+            <button id="copy-cover" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span data-i18n="copy_btn">نسخ</span>
+            </button>
+          </div>
+          <pre id="cover-letter-preview" dir="ltr" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs leading-relaxed text-slate-800 whitespace-pre-wrap overflow-x-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGS TAB -->
+    <section id="panel-logs" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold" data-i18n="logs_heading">السجل الزمني الخاص بهذه النافذة</h2>
+          <p id="logs-run-sub" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <button id="export-logs-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span data-i18n="export_json">تصدير السجل JSON</span>
+        </button>
+      </div>
+      <div id="logs-container" class="space-y-2.5"></div>
+    </section>
+
+    <!-- HOSTING & SEO TAB -->
+    <section id="panel-seo" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold" data-i18n="seo_title">دليل الاستضافة المجانية والظهور في محركات البحث (SEO)</h2>
+        <div class="grid md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">1. GitHub Pages / Vercel / Netlify</div>
+            <p class="text-slate-600 leading-relaxed" data-i18n="seo_step1">احفظ الملف باسم <code>index.html</code> وارفعه إلى مستودع GitHub أو اسحبه مباشرة إلى Netlify Drop للحصول على رابط HTTPS مجاني فوراً.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">2. Google Search Console</div>
+            <p class="text-slate-600 leading-relaxed" data-i18n="seo_step2">أضف الرابط في Google Search Console وأرسل ملف <code>sitemap.xml</code> لفهرسة المنصة وظهورها في البحث.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">3. البيانات المنظمة مدمجة</div>
+            <p class="text-slate-600 leading-relaxed" data-i18n="seo_step3">تتضمن الصفحة وسوم Meta وOpen Graph ومخطط <code>JSON-LD</code> باللغتين العربية والإنجليزية.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span>robots.txt</span><button type="button" data-copy-target="robots-code" class="accent-text hover:underline" data-i18n="copy_btn">نسخ</button></div>
+            <pre id="robots-code" class="code-box bg-slate-950 text-teal-200 rounded-xl p-3 text-xs overflow-x-auto">User-agent: *
+Allow: /
+Sitemap: https://YOUR-DOMAIN.com/sitemap.xml</pre>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span>sitemap.xml</span><button type="button" data-copy-target="sitemap-code" class="accent-text hover:underline" data-i18n="copy_btn">نسخ</button></div>
+            <pre id="sitemap-code" class="code-box bg-slate-950 text-teal-200 rounded-xl p-3 text-xs overflow-x-auto">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;url&gt;&lt;loc&gt;https://YOUR-DOMAIN.com/&lt;/loc&gt;&lt;lastmod&gt;2026-12-25&lt;/lastmod&gt;&lt;priority&gt;1.0&lt;/priority&gt;&lt;/url&gt;
+&lt;/urlset&gt;</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- New Paper Window Modal -->
+  <div id="new-paper-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="new-paper-form" class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900" data-i18n="modal_new_title">إنشاء نافذة بحث مستقلة جديدة</h3>
+        <button id="close-new-modal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-500" data-i18n="modal_new_desc">تبدأ هذه النافذة بمساحة عمل نظيفة تماماً — لا تُخلط أي بيانات أو مراجع أو ملفات مع الأبحاث السابقة.</p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="modal_title_lbl">عنوان البحث</label>
+        <input id="new-paper-title" type="text" required placeholder="مثال: AI-Assisted Triage in Emergency Departments" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="modal_field_lbl">التخصص</label>
+          <input id="new-paper-field" type="text" placeholder="Medicine / Computer Science" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="modal_author_lbl">المؤلف الرئيسي</label>
+          <input id="new-paper-author" type="text" placeholder="Dr. / Researcher Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="modal_file_lbl">رفع ملفات البحث الأولية (متعدد)</label>
+        <input id="new-paper-files" type="file" multiple  class="w-full text-xs text-slate-600 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 file:font-semibold hover:file:bg-slate-200" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold" data-i18n="modal_create_btn">إنشاء النافذة المعزولة</button>
+        <button id="cancel-new-modal" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" data-i18n="modal_cancel_btn">إلغاء</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add Proofreading Note Modal -->
+  <div id="add-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="add-edit-form" class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900" data-i18n="add_edit_title">إضافة بطاقة تدقيق لهذه النافذة</h3>
+        <button id="close-edit-modal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="edit-section-input" type="text" required placeholder="Section / القسم" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+      <textarea id="edit-orig-input" rows="2" required placeholder="Original text / النص الأصلي" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+      <textarea id="edit-rev-input" rows="2" required placeholder="Revised text / النص المقترح" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+      <input id="edit-reason-input" type="text" required placeholder="Reason / سبب التعديل" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+      <button type="submit" class="w-full py-2.5 rounded-xl accent-bg text-white text-xs font-bold" data-i18n="save_edit_btn">حفظ البطاقة</button>
+    </form>
+  </div>
+
+  <!-- Close Window Confirmation Modal -->
+  <div id="close-paper-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900" data-i18n="confirm_close_title">حذف نافذة البحث؟</h3>
+      <p id="confirm-close-text" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex gap-2">
+        <button id="confirm-close-btn" type="button" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold" data-i18n="confirm_delete_btn">حذف النافذة</button>
+        <button id="cancel-close-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" data-i18n="modal_cancel_btn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export JSON Modal (works even when direct downloads are blocked) -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900" data-i18n="export_modal_title">تصدير بيانات نافذة البحث (JSON)</h3>
+          <p id="export-modal-sub" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button id="close-export-modal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <textarea id="export-json-textarea" readonly dir="ltr" rows="12" class="code-box w-full rounded-xl border border-slate-300 bg-slate-950 text-teal-200 p-3 text-[11px] leading-relaxed"></textarea>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button id="copy-export-json-btn" type="button" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span data-i18n="copy_json_btn">نسخ JSON</span>
+        </button>
+        <button id="download-export-json-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span data-i18n="download_file_btn">تنزيل كملف</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    ScholarFlow AI · Isolated Multi-Paper Workspaces
+  </footer>
+
+  <script>
+    const ACCENTS = [
+      { main: "#0f766e", soft: "#f0fdfa", border: "#99f6e4", dot: "bg-teal-500" },
+      { main: "#4338ca", soft: "#eef2ff", border: "#c7d2fe", dot: "bg-indigo-500" },
+      { main: "#b45309", soft: "#fffbeb", border: "#fde68a", dot: "bg-amber-500" },
+      { main: "#be123c", soft: "#fff1f2", border: "#fecdd3", dot: "bg-rose-500" },
+      { main: "#0369a1", soft: "#f0f9ff", border: "#bae6fd", dot: "bg-sky-500" }
+    ];
+
+    const JOURNALS_CATALOG = [
+      { id: "jms", name: "Journal of Medical Systems", short: "JMS", publisher: "Springer", quartile: "Q1", indexing: "Scopus & WoS", cost: "$0 (Subscription)", speed_ar: "~8 أسابيع (متوسط الناشر)", speed_en: "~8 weeks (publisher avg)" },
+      { id: "ijmi", name: "International Journal of Medical Informatics", short: "IJMI", publisher: "Elsevier", quartile: "Q1", indexing: "Scopus, WoS (SCIE), PubMed", cost: "$0 (Subscription)", speed_ar: "وسيط 96 يوماً للقبول (53–139)", speed_en: "Median 96d (IQR 53–139)" },
+      { id: "bmjqs", name: "BMJ Quality & Safety", short: "BMJ Q&S", publisher: "BMJ", quartile: "Q1", indexing: "Scopus & HIMT Q1", cost: "$0 (Subscription / Hybrid)", speed_ar: "وسيط 138 يوماً للقبول (110–187)", speed_en: "Median 138d (IQR 110–187)" },
+      { id: "ijqhc", name: "International Journal for Quality in Health Care", short: "IJQHC", publisher: "Oxford University Press", quartile: "Q2", indexing: "Scopus (Subscription)", cost: "$0 (Subscription)", speed_ar: "وسيط 139 يوماً للقبول (109–208)", speed_en: "Median 139d (IQR 109–208)" },
+      { id: "himj", name: "Health Information Management Journal", short: "HIMJ", publisher: "SAGE Publications", quartile: "Q1", indexing: "Scopus, WoS (SCIE), PubMed", cost: "$0 (Subscription)", speed_ar: "غير محددة بالمصدر", speed_en: "Check portal" }
+    ];
+
+    const I18N = {
+      ar: {
+        brand_sub: "استوديو الأبحاث المعزولة متعدد الوكلاء",
+        sidebar_toggle_btn: "نوافذ الأبحاث",
+        sidebar_title: "قائمة نوافذ الأبحاث",
+        sidebar_footer_note: "كل نافذة معزولة ببياناتها وملفاتها؛ اضغط على أي بحث للتنقل واستكمال مراحل العمل.",
+        export_modal_title: "تصدير بيانات نافذة البحث (JSON)",
+        copy_json_btn: "نسخ JSON",
+        download_file_btn: "تنزيل كملف",
+        lang_label: "English",
+        new_paper_btn: "نافذة بحث جديد",
+        isolated_hint: "كل البيانات والملفات هنا مستقلة تماماً عن النوافذ الأخرى",
+        quick_upload_btn: "رفع ملف لهذه النافذة",
+        export_paper_btn: "تصدير بيانات البحث",
+        tab_overview: "النظرة العامة",
+        tab_files: "ملفات البحث",
+        tab_claude: "التدقيق (Claude)",
+        tab_gemini: "المجلات (Gemini)",
+        tab_gpt4o: "التنسيق والمراجع (GPT-4o)",
+        tab_publish: "النشر والمراسلات",
+        tab_logs: "السجل الزمني",
+        tab_seo: "الاستضافة وSEO",
+        kpi_progress: "إنجاز هذه النافذة",
+        kpi_files: "الملفات المرفوعة",
+        kpi_files_sub: "محفوظة داخل هذه النافذة فقط",
+        kpi_edits: "مراجعات التدقيق",
+        kpi_edits_sub: "بطاقات تمت مراجعتها",
+        kpi_journal: "المجلة المختارة",
+        criteria_card_title: "إعدادات ومعايير هذا البحث (معزولة لكل نافذة)",
+        lbl_discipline: "التخصص العلمي",
+        lbl_indexing: "الفهرسة والربع المطلوب",
+        lbl_max_apc: "الحد الأقصى لرسوم النشر ($)",
+        lbl_data_year: "سنة جمع البيانات / النسخة",
+        auto_save_hint: "أي تعديل يُحفظ فوراً داخل هذه النافذة وحدها دون التأثير على أي بحث آخر.",
+        all_windows_summary: "ملخص جميع نوافذ الأبحاث المفتوحة",
+        drop_title: "اسحب وأفلت ملفات هذا البحث هنا",
+        drop_sub: "يدعم Word (.docx)، PDF، Excel (.xlsx)، CSV، LaTeX (.tex)، BibTeX (.bib)، والصور.",
+        browse_files_btn: "اختيار ملفات",
+        vault_list_title: "خزنة ملفات هذه النافذة",
+        no_files_yet: "لا توجد ملفات مرفوعة في هذه النافذة بعد.",
+        claude_heading: "بطاقات التدقيق والمقارنة (Claude)",
+        claude_sub: "تخص هذه البطاقات البحث النشط فقط؛ يمكنك إضافة ملاحظة أو تعديل جديد يدوياً.",
+        add_edit_btn: "إضافة ملاحظة تدقيق",
+        accept_all: "قبول الكل",
+        reset_all: "إعادة الضبط",
+        accept: "قبول",
+        reject: "رفض",
+        pending: "قيد المراجعة",
+        accepted: "مقبول",
+        rejected: "مرفوض",
+        gemini_heading: "المجلات المطابقة لمعايير هذا البحث (Gemini)",
+        th_journal: "المجلة والناشر",
+        th_quartile: "الربع والفهرسة",
+        th_cost: "التكلفة",
+        th_speed: "سرعة القبول",
+        th_action: "الاعتماد",
+        select_btn: "اعتماد",
+        selected_btn: "معتمدة ✓",
+        gpt_checklist_title: "قائمة تحقق التنسيق (تفاعلية لكل بحث)",
+        gpt_abstract_title: "الملخص المنظم لهذا البحث (قابل للتعديل)",
+        copy_btn: "نسخ",
+        ref_audit_title: "تقرير التحقق من المراجع (خاص بهذه النافذة فقط)",
+        pub_form_title: "بيانات التقديم وخطاب التغطية",
+        lbl_author: "اسم المؤلف المراسل",
+        lbl_email: "البريد الإلكتروني",
+        lbl_affiliation: "الجهة / الجامعة",
+        lbl_irb: "رقم الموافقة الأخلاقية (IRB)",
+        lbl_coi: "تضارب المصالح والتمويل",
+        lbl_reviewers: "محكّمان مقترحان",
+        gen_cover_btn: "حفظ وتوليد خطاب التغطية",
+        cover_letter_title: "مسودة خطاب التغطية (Cover Letter)",
+        logs_heading: "السجل الزمني الخاص بهذه النافذة",
+        export_json: "تصدير السجل JSON",
+        seo_title: "دليل الاستضافة المجانية والظهور في محركات البحث (SEO)",
+        seo_step1: "احفظ الملف باسم index.html وارفعه إلى مستودع GitHub أو اسحبه مباشرة إلى Netlify Drop للحصول على رابط HTTPS مجاني فوراً.",
+        seo_step2: "أضف الرابط في Google Search Console وأرسل ملف sitemap.xml لفهرسة المنصة وظهورها في البحث.",
+        seo_step3: "تتضمن الصفحة وسوم Meta وOpen Graph ومخطط JSON-LD باللغتين العربية والإنجليزية.",
+        modal_new_title: "إنشاء نافذة بحث مستقلة جديدة",
+        modal_new_desc: "تبدأ هذه النافذة بمساحة عمل نظيفة تماماً — لا تُخلط أي بيانات أو مراجع أو ملفات مع الأبحاث السابقة.",
+        modal_title_lbl: "عنوان البحث",
+        modal_field_lbl: "التخصص",
+        modal_author_lbl: "المؤلف الرئيسي",
+        modal_file_lbl: "رفع ملفات البحث الأولية (متعدد)",
+        modal_create_btn: "إنشاء النافذة المعزولة",
+        modal_cancel_btn: "إلغاء",
+        add_edit_title: "إضافة بطاقة تدقيق لهذه النافذة",
+        save_edit_btn: "حفظ البطاقة",
+        confirm_close_title: "حذف نافذة البحث؟",
+        confirm_delete_btn: "حذف النافذة",
+        no_journal_yet: "لم تُحدد بعد",
+        no_refs_yet: "لم تُرفع أو تُفحص مراجع لهذه النافذة بعد — يمكنك رفع ملف المراجع (.bib / .docx) من تبويب ملفات البحث.",
+        no_edits_yet: "لا توجد بطاقات تدقيق بعد — اضغط «إضافة ملاحظة تدقيق» للبدء.",
+        toast_copied: "تم النسخ إلى الحافظة",
+        toast_files_added: "تمت إضافة الملفات إلى خزنة النافذة:",
+        toast_new_window: "تم إنشاء نافذة مستقلة:",
+        toast_switched: "تم الانتقال إلى:",
+        toast_saved_cover: "تم حفظ البيانات وتحديث خطاب التغطية",
+        keep_one_window: "يجب إبقاء نافذة بحث واحدة على الأقل.",
+        isolated_prefix: "بيانات معزولة · ",
+        remove_btn: "إزالة",
+        step_intake: "رفع الملفات",
+        step_claude: "التدقيق",
+        step_gemini: "المجلة",
+        step_gpt: "التنسيق",
+        step_publish: "التقديم"
+      },
+      en: {
+        brand_sub: "Isolated Multi-Agent Research Studio",
+        sidebar_toggle_btn: "Paper Windows",
+        sidebar_title: "Research Windows",
+        sidebar_footer_note: "Each window is strictly isolated; click any paper to switch and resume.",
+        export_modal_title: "Export Paper Window Data (JSON)",
+        copy_json_btn: "Copy JSON",
+        download_file_btn: "Download File",
+        lang_label: "العربية",
+        new_paper_btn: "New Paper Window",
+        isolated_hint: "All data & files here are strictly isolated from other windows",
+        quick_upload_btn: "Upload to Window",
+        export_paper_btn: "Export Paper JSON",
+        tab_overview: "Overview",
+        tab_files: "Files Vault",
+        tab_claude: "Proofread (Claude)",
+        tab_gemini: "Journals (Gemini)",
+        tab_gpt4o: "Format & Refs (GPT-4o)",
+        tab_publish: "Publish & Mail",
+        tab_logs: "Audit Log",
+        tab_seo: "Hosting & SEO",
+        kpi_progress: "Window Progress",
+        kpi_files: "Uploaded Files",
+        kpi_files_sub: "Scoped to this window only",
+        kpi_edits: "Proofread Reviews",
+        kpi_edits_sub: "Cards reviewed",
+        kpi_journal: "Target Journal",
+        criteria_card_title: "Paper Criteria & Settings (Per Window)",
+        lbl_discipline: "Discipline",
+        lbl_indexing: "Indexing & Quartile",
+        lbl_max_apc: "Max Publication Fee ($)",
+        lbl_data_year: "Data Year / Version",
+        auto_save_hint: "Every change saves strictly inside this window without affecting other papers.",
+        all_windows_summary: "All Open Paper Windows",
+        drop_title: "Drag & drop files for this paper here",
+        drop_sub: "Supports Word (.docx), PDF, Excel (.xlsx), CSV, LaTeX (.tex), BibTeX (.bib), and images.",
+        browse_files_btn: "Browse Files",
+        vault_list_title: "This Window's File Vault",
+        no_files_yet: "No files uploaded to this window yet.",
+        claude_heading: "Proofreading Diff Cards (Claude)",
+        claude_sub: "Cards belong strictly to the active paper; add custom notes anytime.",
+        add_edit_btn: "Add Audit Note",
+        accept_all: "Accept All",
+        reset_all: "Reset",
+        accept: "Accept",
+        reject: "Reject",
+        pending: "Pending",
+        accepted: "Accepted",
+        rejected: "Rejected",
+        gemini_heading: "Matched Journals for This Paper (Gemini)",
+        th_journal: "Journal & Publisher",
+        th_quartile: "Quartile & Indexing",
+        th_cost: "Cost",
+        th_speed: "Acceptance Speed",
+        th_action: "Selection",
+        select_btn: "Select",
+        selected_btn: "Selected ✓",
+        gpt_checklist_title: "Formatting Checklist (Interactive per Paper)",
+        gpt_abstract_title: "Structured Abstract (Editable per Paper)",
+        copy_btn: "Copy",
+        ref_audit_title: "Reference Audit Report (Strictly for This Window)",
+        pub_form_title: "Submission Metadata & Cover Letter",
+        lbl_author: "Corresponding Author",
+        lbl_email: "Email",
+        lbl_affiliation: "Institution / University",
+        lbl_irb: "IRB / Ethics Approval Number",
+        lbl_coi: "Competing Interests & Funding",
+        lbl_reviewers: "Two Suggested Reviewers",
+        gen_cover_btn: "Save & Generate Cover Letter",
+        cover_letter_title: "Cover Letter Draft",
+        logs_heading: "Chronological Audit Log for This Window",
+        export_json: "Export Log JSON",
+        seo_title: "Free Hosting & Search Engine Indexing (SEO) Guide",
+        seo_step1: "Save this file as index.html and push it to GitHub Pages, or drop it into Netlify Drop for instant free HTTPS hosting.",
+        seo_step2: "Add your URL to Google Search Console and submit sitemap.xml for indexing.",
+        seo_step3: "Meta tags, Open Graph tags, and JSON-LD schema are pre-embedded in Arabic and English.",
+        modal_new_title: "Create Independent Paper Window",
+        modal_new_desc: "Starts completely clean — zero data, references, or files are ever mixed with previous papers.",
+        modal_title_lbl: "Manuscript Title",
+        modal_field_lbl: "Discipline",
+        modal_author_lbl: "Lead Author",
+        modal_file_lbl: "Upload Initial Files (Multiple)",
+        modal_create_btn: "Create Isolated Window",
+        modal_cancel_btn: "Cancel",
+        add_edit_title: "Add Proofreading Card to This Window",
+        save_edit_btn: "Save Card",
+        confirm_close_title: "Delete Paper Window?",
+        confirm_delete_btn: "Delete Window",
+        no_journal_yet: "Not selected",
+        no_refs_yet: "No references audited for this window yet — upload a .bib or .docx file in the Files Vault tab.",
+        no_edits_yet: "No proofreading cards yet — click 'Add Audit Note' to start.",
+        toast_copied: "Copied to clipboard",
+        toast_files_added: "Files added to this window's vault:",
+        toast_new_window: "Created isolated window:",
+        toast_switched: "Switched to:",
+        toast_saved_cover: "Saved metadata & updated cover letter",
+        keep_one_window: "At least one paper window must stay open.",
+        isolated_prefix: "Isolated · ",
+        remove_btn: "Remove",
+        step_intake: "Files",
+        step_claude: "Proofread",
+        step_gemini: "Journal",
+        step_gpt: "Format",
+        step_publish: "Submit"
+      }
+    };
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function makeSeededDemoPaper() {
+      return {
+        id: "paper-demo-1",
+        runId: "RUN-2026-0001",
+        accentIdx: 0,
+        title: "Evaluating Patient Satisfaction with Medical Documentation Quality in Outpatient Clinics",
+        criteria: { discipline: "Medicine / HIMT", indexing: "Scopus & WoS (Q1/Q2)", maxApc: "0-100", dataYear: "2026" },
+        stats: ["N = 101", "M = 4.66", "R² = 0.809", "α = 0.984"],
+        activeTab: "overview",
+        selectedJournalId: "ijqhc",
+        qFilter: "ALL",
+        files: [
+          { id: "f-demo-1", name: "ملف البحث.docx", size: 460800, category: "Manuscript", uploadedAt: "2026-12-25T03:41:40+03:00" }
+        ],
+        editsData: [
+          { id: "DATA-0001", section: "Abstract & Ch. 5", original: "Overall medical documentation quality mean = 4.67", revised: "Overall medical documentation quality mean = 4.66 (SD = 0.74)", reason_ar: "توحيد القيمة مع الجداول الإحصائية 4.4 و4.6", reason_en: "Align mean score with Tables 4.4 & 4.6" },
+          { id: "DATA-0002", section: "Cover vs Sec 1.6", original: "Cover: December 2024 | Data collection: 2026", revised: "Standardized year: 2026", reason_ar: "حسم التضارب الزمني", reason_en: "Resolve year mismatch" },
+          { id: "EDIT-0001", section: "1.1 Overview (p. 1)", original: "According to World Health Organization...", revised: "According to the World Health Organization (WHO)...", reason_ar: "إضافة أداة التعريف والاختصار", reason_en: "Add article and acronym" },
+          { id: "EDIT-0003", section: "1.3 Problem Statement", original: "question:What... emerge:What...", revised: "question: What... emerge: What...", reason_ar: "إضافة مسافة بعد النقطتين", reason_en: "Add spacing after colon" }
+        ],
+        editDecisions: {},
+        checklist: [
+          { id: "c1", ok: true, ar: "الملخص منظم ≤ 250 كلمة دون اختصارات", en: "Structured abstract ≤ 250 words, no abbreviations" },
+          { id: "c2", ok: true, ar: "العنوان المختصر ≤ 30 حرفاً", en: "Running title ≤ 30 chars" },
+          { id: "c3", ok: false, ar: "تقليص المتن الأساسي إلى ≤ 3,000 كلمة", en: "Condense main body to ≤ 3,000 words" },
+          { id: "c4", ok: false, ar: "دمج الجداول والأشكال إلى ≤ 5 عناصر", en: "Consolidate tables & figures to ≤ 5 items" },
+          { id: "c5", ok: false, ar: "فصل ملف End Matter وإخفاء الهوية للتحكيم", en: "Separate End Matter & anonymize manuscript" }
+        ],
+        abstractText: "Background: Medical documentation quality is essential for patient safety, continuity of care, and patient trust in outpatient settings. This study evaluated patient satisfaction with medical documentation quality in outpatient clinics.\n\nMethods: A descriptive analytical cross-sectional survey was conducted in 2026 using a five-point Likert scale electronic questionnaire. A total of 101 valid responses were analyzed using Cronbach's alpha, Pearson correlation, and simple linear regression.\n\nResults: Overall Cronbach's alpha was 0.984. Overall medical documentation quality mean was 4.66 (SD = 0.74), led by clarity (4.69). Patient satisfaction mean was 4.70 (SD = 0.73). Correlation was strong and positive (r = 0.899, p < 0.001; R² = 0.809, F = 418.79).\n\nConclusion: High-quality documentation—especially clarity—strongly predicts patient satisfaction in outpatient clinics.",
+        runningTitle: "Documentation and Satisfaction",
+        refAudit: [
+          { level: "ok", title_ar: "تم تصحيح المرجع #1 (Batbaatar et al.)", title_en: "Corrected Ref #1 (Batbaatar et al.)", detail: "Batbaatar E, Dorjdagva J, Luvsannyam A, Savino MM, Amenta P. Perspect Public Health. 2017;137:89-101. doi:10.1177/1757913916634136." },
+          { level: "error", title_ar: "غير مطابق: #8 (Heidari et al. 2021 — PMC4789649)", title_en: "Unverified: #8 (Heidari et al. 2021 — PMC4789649)", detail: "Replace with a peer-reviewed DOI-verified reference." },
+          { level: "warn", title_ar: "المراجع #2–#7 و#9–#10", title_en: "Refs #2–#7 & #9–#10", detail: "Missing volume/page metadata & DOIs (SCIRP, HERDIN, DNB, SAS Publishers)." }
+        ],
+        publishMeta: {
+          author: "Onaybir Surakh Aljimeeli",
+          email: "",
+          affiliation: "Department of HIMT, University of Hafr Al Batin",
+          irb: "",
+          coi: "No competing interests / No external funding",
+          reviewers: ""
+        },
+        logs: [
+          { ts: "2026-12-25T03:46:57+03:00", stage: "02_journal_locked", agent: "Researcher", status: "approved", msg_ar: "اعتماد IJQHC والقيم: 4.66 وعام 2026", msg_en: "Approved IJQHC, mean 4.66, year 2026" },
+          { ts: "2026-12-25T03:47:30+03:00", stage: "03_refs_checked", agent: "GPT-4o", status: "completed", msg_ar: "تصحيح المرجع #1 عبر Crossref/DOI وفحص شروط IJQHC", msg_en: "Verified Ref #1 via Crossref/DOI & mapped IJQHC rules" }
+        ]
+      };
+    }
+
+    function makeBlankPaper(title, discipline, authorName, fileList) {
+      const num = state.papers.length + 1;
+      const runId = `RUN-2026-${String(num).padStart(4, "0")}`;
+      const now = new Date().toISOString();
+      const files = Array.from(fileList || []).map((f, i) => ({
+        id: `f-${Date.now()}-${i}`,
+        name: f.name,
+        size: f.size,
+        category: "Manuscript",
+        uploadedAt: now
+      }));
+      return {
+        id: `paper-${Date.now()}-${num}`,
+        runId,
+        accentIdx: (num - 1) % ACCENTS.length,
+        title: title.trim(),
+        criteria: { discipline: discipline || "", indexing: "Scopus & WoS (Q1/Q2)", maxApc: "0-100", dataYear: "2026" },
+        stats: [],
+        activeTab: files.length ? "overview" : "files",
+        selectedJournalId: null,
+        qFilter: "ALL",
+        files,
+        editsData: [],
+        editDecisions: {},
+        checklist: [
+          { id: "c1", ok: false, ar: "رفع الملف الرئيسي للورقة", en: "Upload primary manuscript file" },
+          { id: "c2", ok: false, ar: "إتمام التدقيق اللغوي والبيانات", en: "Complete proofreading & data audit" },
+          { id: "c3", ok: false, ar: "اعتماد المجلة المستهدفة", en: "Lock target journal" },
+          { id: "c4", ok: false, ar: "التحقق من المراجع وإرفاق End Matter", en: "Verify references & attach End Matter" }
+        ],
+        abstractText: "",
+        runningTitle: "",
+        refAudit: [],
+        publishMeta: { author: authorName || "", email: "", affiliation: "", irb: "", coi: "No competing interests / No external funding", reviewers: "" },
+        logs: [
+          { ts: now, stage: "00_window_created", agent: "Orchestrator", status: "isolated", msg_ar: `إنشاء نافذة بحث معزولة جديدة (${title.trim()})`, msg_en: `Created isolated paper window (${title.trim()})` }
+        ]
+      };
+    }
+
+    const DEFAULT_STATE = { lang: "ar", activePaperId: "paper-demo-1", papers: [makeSeededDemoPaper()] };
+    let state = structuredClone(DEFAULT_STATE);
+    let pendingCloseId = null;
+
+    try {
+      const raw = localStorage.getItem("scholarflow_state_v3");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.papers) && parsed.papers.length > 0) state = parsed;
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem("scholarflow_state_v3", JSON.stringify(state)); } catch (_) {}
+    }
+
+    function getActivePaper() {
+      let p = state.papers.find(x => x.id === state.activePaperId);
+      if (!p) { p = state.papers[0]; state.activePaperId = p.id; }
+      return p;
+    }
+
+    function applyPaperAccent(p) {
+      const acc = ACCENTS[(p.accentIdx || 0) % ACCENTS.length];
+      document.documentElement.style.setProperty("--accent", acc.main);
+      document.documentElement.style.setProperty("--accent-soft", acc.soft);
+      document.documentElement.style.setProperty("--accent-border", acc.border);
+    }
+
+    function computeProgress(p) {
+      let done = 0;
+      if ((p.files || []).length > 0) done++;
+      if ((p.editsData || []).length > 0 && Object.keys(p.editDecisions || {}).length > 0) done++;
+      if (p.selectedJournalId) done++;
+      if ((p.checklist || []).some(c => c.ok)) done++;
+      if (p.publishMeta && p.publishMeta.email) done++;
+      return Math.round((done / 5) * 100);
+    }
+
+    function addLog(stage, agent, status, msg_ar, msg_en) {
+      const p = getActivePaper();
+      p.logs.unshift({ ts: new Date().toISOString(), stage, agent, status, msg_ar, msg_en });
+      saveState();
+      renderWindowBar();
+      renderLogs();
+      renderStepper();
+      renderOverview();
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast-enter bg-slate-950 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700";
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function copyText(text) {
+      const msg = I18N[state.lang].toast_copied;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else fallbackCopy(text, msg);
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      showToast(msg);
+    }
+
+    function addFilesToActivePaper(fileList, category) {
+      if (!fileList || !fileList.length) return;
+      const p = getActivePaper();
+      const now = new Date().toISOString();
+      Array.from(fileList).forEach((f, i) => {
+        p.files.unshift({
+          id: `f-${Date.now()}-${i}-${Math.floor(Math.random() * 1000)}`,
+          name: f.name,
+          size: f.size,
+          category: category || "Manuscript",
+          uploadedAt: now
+        });
+      });
+      saveState();
+      renderFilesVault();
+      renderOverview();
+      renderWindowBar();
+      renderStepper();
+      showToast(`${I18N[state.lang].toast_files_added} ${fileList.length}`);
+      addLog("00_file_upload", "Vault", "stored", `رفع ${fileList.length} ملف داخل خزنة ${p.runId}`, `Uploaded ${fileList.length} file(s) to ${p.runId} vault`);
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById("papers-sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (open) {
+        sb.classList.remove("hidden");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("hidden");
+        bd.classList.add("hidden");
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderWindowBar() {
+      const badge = document.getElementById("sidebar-count-badge");
+      if (badge) badge.textContent = String(state.papers.length);
+      const list = document.getElementById("paper-tabs-list");
+      list.innerHTML = state.papers.map(p => {
+        const active = p.id === state.activePaperId;
+        const acc = ACCENTS[(p.accentIdx || 0) % ACCENTS.length];
+        const pct = computeProgress(p);
+        return `
+          <div data-switch="${p.id}" class="rounded-xl border p-3 cursor-pointer transition space-y-2 ${active ? 'bg-slate-800 border-teal-400 shadow-md' : 'bg-slate-900 border-slate-800 hover:bg-slate-800/70'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${acc.dot}"></span>
+                <span class="font-mono text-[10px] text-slate-400">${p.runId}</span>
+              </div>
+              <button type="button" data-close="${p.id}" class="p-1 rounded hover:bg-rose-500/20 hover:text-rose-300 text-slate-500 transition" aria-label="Close"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div class="text-xs font-bold leading-snug line-clamp-2 ${active ? 'text-white' : 'text-slate-200'}">${p.title}</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>${(p.files || []).length} files</span>
+              <span class="font-bold ${active ? 'text-teal-300' : 'text-slate-300'}">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+              <div class="h-full rounded-full ${acc.dot}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      list.querySelectorAll("[data-switch]").forEach(el => {
+        el.addEventListener("click", e => {
+          if (e.target.closest("[data-close]")) return;
+          const id = el.getAttribute("data-switch");
+          state.activePaperId = id;
+          saveState();
+          renderActivePaper();
+          toggleSidebar(false);
+          showToast(`${I18N[state.lang].toast_switched} ${getActivePaper().runId}`);
+        });
+      });
+
+      list.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          if (state.papers.length <= 1) { showToast(I18N[state.lang].keep_one_window); return; }
+          pendingCloseId = btn.getAttribute("data-close");
+          const target = state.papers.find(x => x.id === pendingCloseId);
+          document.getElementById("confirm-close-text").textContent = target ? `${target.runId} — ${target.title}` : "";
+          document.getElementById("close-paper-modal").classList.remove("hidden");
+        });
+      });
+    }
+
+    function renderStepper() {
+      const p = getActivePaper();
+      const d = I18N[state.lang];
+      const steps = [
+        { tab: "files", label: d.step_intake, done: (p.files || []).length > 0 },
+        { tab: "claude", label: d.step_claude, done: (p.editsData || []).length > 0 && Object.keys(p.editDecisions || {}).length > 0 },
+        { tab: "gemini", label: d.step_gemini, done: !!p.selectedJournalId },
+        { tab: "gpt4o", label: d.step_gpt, done: (p.checklist || []).some(c => c.ok) },
+        { tab: "publish", label: d.step_publish, done: !!(p.publishMeta && p.publishMeta.email) }
+      ];
+      const box = document.getElementById("pipeline-stepper");
+      box.innerHTML = steps.map((s, idx) => `
+        <button type="button" data-step-tab="${s.tab}" class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition ${s.done ? 'accent-soft accent-border accent-text' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'}">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${s.done ? 'accent-bg text-white' : 'bg-slate-200 text-slate-600'}">${s.done ? '✓' : idx + 1}</span>
+          <span class="truncate">${s.label}</span>
+        </button>`).join("");
+      box.querySelectorAll("[data-step-tab]").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-step-tab")));
+      });
+    }
+
+    function renderOverview() {
+      const p = getActivePaper();
+      const d = I18N[state.lang];
+      const pct = computeProgress(p);
+      document.getElementById("kpi-progress-val").textContent = `${pct}%`;
+      document.getElementById("kpi-progress-sub").textContent = p.runId;
+      document.getElementById("kpi-files-val").textContent = String((p.files || []).length);
+      document.getElementById("files-count-badge").textContent = String((p.files || []).length);
+      document.getElementById("kpi-edits-val").textContent = `${Object.keys(p.editDecisions || {}).length} / ${(p.editsData || []).length}`;
+      const j = JOURNALS_CATALOG.find(x => x.id === p.selectedJournalId);
+      document.getElementById("kpi-journal-val").textContent = j ? `${j.short} (${j.quartile} · $0)` : d.no_journal_yet;
+      document.getElementById("kpi-logs-sub").textContent = `${(p.logs || []).length} logs`;
+
+      document.getElementById("paper-discipline-input").value = p.criteria.discipline || "";
+      document.getElementById("paper-indexing-input").value = p.criteria.indexing || "";
+      document.getElementById("paper-apc-input").value = p.criteria.maxApc || "";
+      document.getElementById("paper-year-input").value = p.criteria.dataYear || "";
+
+      const allList = document.getElementById("all-windows-list");
+      allList.innerHTML = state.papers.map(wp => {
+        const acc = ACCENTS[(wp.accentIdx || 0) % ACCENTS.length];
+        const isCurrent = wp.id === p.id;
+        return `
+          <button type="button" data-quick-open="${wp.id}" class="w-full text-start p-3 rounded-xl border flex items-center justify-between gap-2 transition ${isCurrent ? 'accent-soft accent-border' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${acc.dot}"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${wp.title}</div>
+                <div class="text-[10px] text-slate-500 font-mono">${wp.runId} · ${(wp.files || []).length} files</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold shrink-0 text-slate-700">${computeProgress(wp)}%</span>
+          </button>`;
+      }).join("");
+      allList.querySelectorAll("[data-quick-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activePaperId = btn.getAttribute("data-quick-open");
+          saveState();
+          renderActivePaper();
+        });
+      });
+    }
+
+    function renderFilesVault() {
+      const p = getActivePaper();
+      const d = I18N[state.lang];
+      document.getElementById("vault-run-label").textContent = `${p.runId} (${(p.files || []).length})`;
+      const list = document.getElementById("vault-files-list");
+      if (!p.files || p.files.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">${d.no_files_yet}</div>`;
+        return;
+      }
+      list.innerHTML = p.files.map(f => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg accent-soft accent-text flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${f.name}</div>
+              <div class="text-[11px] text-slate-500">${f.category} · ${formatBytes(f.size)} · ${f.uploadedAt.replace("T", " ").slice(0, 16)}</div>
+            </div>
+          </div>
+          <button type="button" data-del-file="${f.id}" class="text-[11px] font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">${d.remove_btn}</button>
+        </div>`).join("");
+      list.querySelectorAll("[data-del-file]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const fid = btn.getAttribute("data-del-file");
+          p.files = p.files.filter(x => x.id !== fid);
+          saveState();
+          renderFilesVault();
+          renderOverview();
+          renderWindowBar();
+          renderStepper();
+        });
+      });
+    }
+
+    function renderEdits() {
+      const p = getActivePaper();
+      const d = I18N[state.lang];
+      const box = document.getElementById("edits-list");
+      if (!p.editsData || !p.editsData.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">${d.no_edits_yet}</div>`;
+        return;
+      }
+      box.innerHTML = p.editsData.map(ed => {
+        const status = (p.editDecisions || {})[ed.id] || "pending";
+        const badgeCls = status === "accepted" ? "bg-emerald-100 text-emerald-700" : status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800";
+        const reason = state.lang === "ar" ? (ed.reason_ar || ed.reason) : (ed.reason_en || ed.reason);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2"><span class="text-xs font-mono font-bold bg-slate-100 px-2 py-0.5 rounded">${ed.id}</span><span class="text-xs font-semibold text-slate-600">${ed.section}</span></div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeCls}">${d[status]}</span>
+            </div>
+            <div class="grid md:grid-cols-2 gap-3 text-xs">
+              <div dir="ltr" class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-900">${ed.original}</div>
+              <div dir="ltr" class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-900">${ed.revised}</div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-slate-600">${reason || ""}</span>
+              <div class="flex gap-2">
+                <button type="button" data-ed-id="${ed.id}" data-dec="accepted" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${d.accept}</button>
+                <button type="button" data-ed-id="${ed.id}" data-dec="rejected" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">${d.reject}</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      box.querySelectorAll("[data-ed-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-ed-id");
+          const dec = btn.getAttribute("data-dec");
+          p.editDecisions[id] = dec;
+          saveState();
+          renderEdits();
+          addLog("01_review_gate", "Researcher", dec, `قرار مراجعة البطاقة ${id}: ${dec}`, `Card ${id}: ${dec}`);
+        });
+      });
+    }
+
+    function renderJournals() {
+      const p = getActivePaper();
+      const d = I18N[state.lang];
+      document.getElementById("gemini-criteria-subtitle").textContent = `${p.criteria.discipline || "—"} · ${p.criteria.indexing || "—"} · Max APC: $${p.criteria.maxApc || "0"}`;
+      document.querySelectorAll(".q-filter").forEach(b => {
+        const active = b.getAttribute("data-qfilter") === (p.qFilter || "ALL");
+        b.className = `q-filter px-3 py-1.5 rounded-lg text-xs font-bold ${active ? 'accent-bg text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`;
+      });
+      const rows = JOURNALS_CATALOG.filter(j => (p.qFilter || "ALL") === "ALL" || j.quartile === p.qFilter);
+      const tbody = document.getElementById("journals-tbody");
+      tbody.innerHTML = rows.map(j => {
+        const sel = j.id === p.selectedJournalId;
+        return `
+          <tr class="${sel ? 'accent-soft' : 'hover:bg-slate-50'}">
+            <td class="p-3.5"><div class="font-bold text-slate-900">${j.name}</div><div class="text-xs text-slate-500">${j.publisher}</div></td>
+            <td class="p-3.5"><span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] bg-slate-900 text-white mr-1">${j.quartile}</span><span class="text-xs text-slate-600">${j.indexing}</span></td>
+            <td class="p-3.5 font-semibold text-emerald-700 text-xs">${j.cost}</td>
+            <td class="p-3.5 text-xs text-slate-700">${state.lang === "ar" ? j.speed_ar : j.speed_en}</td>
+            <td class="p-3.5"><button type="button" data-jid="${j.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${sel ? 'accent-bg text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">${sel ? d.selected_btn : d.select_btn}</button></td>
+          </tr>`;
+      }).join("");
+      tbody.querySelectorAll("[data-jid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          p.selectedJournalId = btn.getAttribute("data-jid");
+          const j = JOURNALS_CATALOG.find(x => x.id === p.selectedJournalId);
+          saveState();
+          renderJournals();
+          updateCoverLetter();
+          addLog("02_journal_locked", "Gemini", "locked", `اعتماد المجلة: ${j.name}`, `Locked journal: ${j.name}`);
+        });
+      });
+    }
+
+    function renderFormatAndRefs() {
+      const p = getActivePaper();
+      const d = I18N[state.lang];
+      const cl = document.getElementById("format-checklist");
+      cl.innerHTML = (p.checklist || []).map(item => `
+        <button type="button" data-chk="${item.id}" class="w-full text-start flex items-start gap-2.5 p-2.5 rounded-xl border transition ${item.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+          <i data-lucide="${item.ok ? 'check-circle-2' : 'circle'}" class="w-4 h-4 mt-0.5 shrink-0 ${item.ok ? 'text-emerald-600' : 'text-slate-400'}"></i>
+          <span>${state.lang === "ar" ? item.ar : item.en}</span>
+        </button>`).join("");
+      cl.querySelectorAll("[data-chk]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = p.checklist.find(x => x.id === btn.getAttribute("data-chk"));
+          if (item) { item.ok = !item.ok; saveState(); renderFormatAndRefs(); renderStepper(); renderWindowBar(); }
+        });
+      });
+
+      const ab = document.getElementById("abstract-editor");
+      ab.value = p.abstractText || "";
+      const words = (ab.value.trim() ? ab.value.trim().split(/\s+/).length : 0);
+      document.getElementById("abstract-word-count").textContent = `${words} words`;
+      document.getElementById("running-title-input").value = p.runningTitle || "";
+
+      const rbox = document.getElementById("ref-audit-list");
+      if (!p.refAudit || !p.refAudit.length) {
+        rbox.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">${d.no_refs_yet}</div>`;
+      } else {
+        rbox.innerHTML = p.refAudit.map(r => {
+          const cls = r.level === "ok" ? "bg-emerald-50 border-emerald-200 text-emerald-900" : r.level === "error" ? "bg-rose-50 border-rose-200 text-rose-900" : "bg-amber-50 border-amber-200 text-amber-900";
+          return `<div class="p-3.5 rounded-xl border ${cls} space-y-1"><div class="font-bold">${state.lang === "ar" ? r.title_ar : r.title_en}</div><div dir="ltr" class="text-xs font-mono opacity-90">${r.detail}</div></div>`;
+        }).join("");
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function syncPublishForm() {
+      const m = getActivePaper().publishMeta || {};
+      document.getElementById("corresponding-author").value = m.author || "";
+      document.getElementById("author-email").value = m.email || "";
+      document.getElementById("author-affiliation").value = m.affiliation || "";
+      document.getElementById("irb-number").value = m.irb || "";
+      document.getElementById("coi-status").value = m.coi || "";
+      document.getElementById("suggested-reviewers").value = m.reviewers || "";
+    }
+
+    function updateCoverLetter() {
+      const p = getActivePaper();
+      const j = JOURNALS_CATALOG.find(x => x.id === p.selectedJournalId);
+      const jName = j ? j.name : "[Target Journal Name]";
+      const m = p.publishMeta || {};
+      document.getElementById("cover-letter-preview").textContent =
+`Dear Editor-in-Chief,
+${jName}
+
+We are pleased to submit our original manuscript titled "${p.title}" for consideration in ${jName}.
+
+Declarations:
+- Ethics / IRB: ${m.irb || "Pending"}
+- Competing Interests & Funding: ${m.coi || "None declared"}
+- Originality: This work is original and not under consideration elsewhere.
+
+Sincerely,
+${m.author || "[Corresponding Author]"}
+${m.affiliation || "[Institution]"}
+Email: ${m.email || "[author@institution.edu]"}`;
+    }
+
+    function renderLogs() {
+      const p = getActivePaper();
+      document.getElementById("logs-run-sub").textContent = p.runId;
+      document.getElementById("logs-container").innerHTML = (p.logs || []).map(l => `
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-mono font-bold accent-soft accent-text px-2 py-0.5 rounded">${l.stage}</span>
+              <span class="font-bold text-slate-800">${l.agent}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${l.status}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-700">${state.lang === "ar" ? l.msg_ar : l.msg_en}</div>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400 shrink-0">${l.ts.replace("T", " ").slice(0, 19)}</div>
+        </div>`).join("");
+    }
+
+    function switchTab(tabId, skipSave) {
+      const p = getActivePaper();
+      p.activeTab = tabId;
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+      const panel = document.getElementById("panel-" + tabId);
+      if (panel) panel.classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.getAttribute("data-tab") === tabId;
+        btn.classList.toggle("tab-active", active);
+        btn.classList.toggle("text-slate-700", !active);
+        btn.classList.toggle("hover:bg-slate-100", !active);
+      });
+      if (!skipSave) saveState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderActivePaper() {
+      const p = getActivePaper();
+      const d = I18N[state.lang];
+      applyPaperAccent(p);
+      document.getElementById("isolation-badge-text").textContent = d.isolated_prefix + p.runId;
+      document.getElementById("active-run-pill").textContent = p.runId;
+      document.getElementById("active-field-pill").textContent = p.criteria.discipline || "—";
+      document.getElementById("active-paper-title").textContent = p.title;
+      document.getElementById("active-paper-stats").innerHTML = (p.stats || []).map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold">${s}</span>`).join("");
+      renderWindowBar();
+      renderStepper();
+      renderOverview();
+      renderFilesVault();
+      renderEdits();
+      renderJournals();
+      renderFormatAndRefs();
+      syncPublishForm();
+      updateCoverLetter();
+      renderLogs();
+      switchTab(p.activeTab || "overview", true);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyI18n() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      const d = I18N[state.lang];
+      document.getElementById("brand-sub").textContent = d.brand_sub;
+      document.getElementById("lang-label").textContent = d.lang_label;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (d[k]) el.textContent = d[k];
+      });
+      renderActivePaper();
+    }
+
+    // Event bindings
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      saveState(); applyI18n();
+    });
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+    document.getElementById("new-paper-btn").addEventListener("click", () => {
+      toggleSidebar(false);
+      document.getElementById("new-paper-modal").classList.remove("hidden");
+    });
+    ["close-new-modal", "cancel-new-modal"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => document.getElementById("new-paper-modal").classList.add("hidden"));
+    });
+    document.getElementById("new-paper-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const np = makeBlankPaper(
+        document.getElementById("new-paper-title").value,
+        document.getElementById("new-paper-field").value,
+        document.getElementById("new-paper-author").value,
+        document.getElementById("new-paper-files").files
+      );
+      state.papers.push(np);
+      state.activePaperId = np.id;
+      saveState();
+      e.target.reset();
+      document.getElementById("new-paper-modal").classList.add("hidden");
+      renderActivePaper();
+      showToast(`${I18N[state.lang].toast_new_window} ${np.runId}`);
+    });
+
+    document.getElementById("cancel-close-btn").addEventListener("click", () => {
+      pendingCloseId = null; document.getElementById("close-paper-modal").classList.add("hidden");
+    });
+    document.getElementById("confirm-close-btn").addEventListener("click", () => {
+      if (!pendingCloseId || state.papers.length <= 1) return;
+      state.papers = state.papers.filter(x => x.id !== pendingCloseId);
+      if (state.activePaperId === pendingCloseId) state.activePaperId = state.papers[0].id;
+      pendingCloseId = null;
+      saveState();
+      document.getElementById("close-paper-modal").classList.add("hidden");
+      renderActivePaper();
+    });
+
+    document.getElementById("quick-file-upload").addEventListener("change", e => {
+      addFilesToActivePaper(e.target.files, "Manuscript");
+      e.target.value = "";
+    });
+    document.getElementById("vault-file-input").addEventListener("change", e => {
+      addFilesToActivePaper(e.target.files, document.getElementById("upload-category-select").value);
+      e.target.value = "";
+    });
+
+    const dz = document.getElementById("file-dropzone");
+    ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dropzone-active"); }));
+    ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dropzone-active"); }));
+    dz.addEventListener("drop", e => {
+      addFilesToActivePaper(e.dataTransfer.files, document.getElementById("upload-category-select").value);
+    });
+
+    ["paper-discipline-input", "paper-indexing-input", "paper-apc-input", "paper-year-input"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        const p = getActivePaper();
+        p.criteria = {
+          discipline: document.getElementById("paper-discipline-input").value,
+          indexing: document.getElementById("paper-indexing-input").value,
+          maxApc: document.getElementById("paper-apc-input").value,
+          dataYear: document.getElementById("paper-year-input").value
+        };
+        document.getElementById("active-field-pill").textContent = p.criteria.discipline || "—";
+        saveState();
+        renderJournals();
+      });
+    });
+
+    document.getElementById("add-edit-btn").addEventListener("click", () => document.getElementById("add-edit-modal").classList.remove("hidden"));
+    document.getElementById("close-edit-modal").addEventListener("click", () => document.getElementById("add-edit-modal").classList.add("hidden"));
+    document.getElementById("add-edit-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const p = getActivePaper();
+      const id = `EDIT-${String((p.editsData || []).length + 1).padStart(4, "0")}`;
+      p.editsData.unshift({
+        id,
+        section: document.getElementById("edit-section-input").value.trim(),
+        original: document.getElementById("edit-orig-input").value.trim(),
+        revised: document.getElementById("edit-rev-input").value.trim(),
+        reason: document.getElementById("edit-reason-input").value.trim()
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById("add-edit-modal").classList.add("hidden");
+      renderEdits();
+      addLog("01_edit_added", "Claude", "pending", `إضافة بطاقة ${id}`, `Added card ${id}`);
+    });
+
+    document.getElementById("accept-all-edits").addEventListener("click", () => {
+      const p = getActivePaper();
+      (p.editsData || []).forEach(ed => { p.editDecisions[ed.id] = "accepted"; });
+      saveState(); renderEdits();
+      addLog("01_review_gate", "Researcher", "accepted_all", "قبول جميع البطاقات", "Accepted all cards");
+    });
+    document.getElementById("reset-edits").addEventListener("click", () => {
+      const p = getActivePaper();
+      p.editDecisions = {};
+      saveState(); renderEdits(); renderOverview(); renderStepper(); renderWindowBar();
+    });
+
+    document.querySelectorAll(".q-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        getActivePaper().qFilter = btn.getAttribute("data-qfilter");
+        saveState(); renderJournals();
+      });
+    });
+
+    document.getElementById("abstract-editor").addEventListener("input", e => {
+      const p = getActivePaper();
+      p.abstractText = e.target.value;
+      const w = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
+      document.getElementById("abstract-word-count").textContent = `${w} words`;
+      saveState();
+    });
+    document.getElementById("running-title-input").addEventListener("input", e => {
+      getActivePaper().runningTitle = e.target.value; saveState();
+    });
+
+    document.getElementById("copy-abstract").addEventListener("click", () => copyText(document.getElementById("abstract-editor").value));
+    document.getElementById("copy-cover").addEventListener("click", () => copyText(document.getElementById("cover-letter-preview").textContent));
+    document.querySelectorAll("[data-copy-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.getAttribute("data-copy-target"));
+        if (el) copyText(el.textContent);
+      });
+    });
+
+    document.getElementById("publish-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const p = getActivePaper();
+      p.publishMeta = {
+        author: document.getElementById("corresponding-author").value,
+        email: document.getElementById("author-email").value,
+        affiliation: document.getElementById("author-affiliation").value,
+        irb: document.getElementById("irb-number").value,
+        coi: document.getElementById("coi-status").value,
+        reviewers: document.getElementById("suggested-reviewers").value
+      };
+      saveState(); updateCoverLetter(); showToast(I18N[state.lang].toast_saved_cover);
+      addLog("04_submission_ready", "Publishing Agent", "ready", "تحديث خطاب التغطية وبيانات التقديم", "Updated cover letter & submission info");
+    });
+
+    function triggerDownloadJson(p, jsonStr) {
+      try {
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${p.runId}-workspace.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (_) {}
+    }
+
+    function exportActivePaper() {
+      const p = getActivePaper();
+      const jsonStr = JSON.stringify(p, null, 2);
+      document.getElementById("export-modal-sub").textContent = `${p.runId} — ${p.title}`;
+      document.getElementById("export-json-textarea").value = jsonStr;
+      document.getElementById("export-modal").classList.remove("hidden");
+      triggerDownloadJson(p, jsonStr);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById("close-export-modal").addEventListener("click", () => document.getElementById("export-modal").classList.add("hidden"));
+    document.getElementById("copy-export-json-btn").addEventListener("click", () => copyText(document.getElementById("export-json-textarea").value));
+    document.getElementById("download-export-json-btn").addEventListener("click", () => {
+      const p = getActivePaper();
+      triggerDownloadJson(p, document.getElementById("export-json-textarea").value);
+      showToast(`${p.runId}-workspace.json`);
+    });
+
+    document.getElementById("toggle-sidebar-btn").addEventListener("click", () => {
+      const isHidden = document.getElementById("papers-sidebar").classList.contains("hidden");
+      toggleSidebar(isHidden);
+    });
+    document.getElementById("close-sidebar-btn").addEventListener("click", () => toggleSidebar(false));
+    document.getElementById("sidebar-backdrop").addEventListener("click", () => toggleSidebar(false));
+
+
+    document.getElementById("export-paper-json-btn").addEventListener("click", exportActivePaper);
+    document.getElementById("export-logs-btn").addEventListener("click", exportActivePaper);
+
+    applyI18n();
+  </script>
+</body>
+</html>
