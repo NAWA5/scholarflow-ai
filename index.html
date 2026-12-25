@@ -1100,13 +1100,31 @@
       return { filename: `${p.runId}_${st.fileBase}`, title: state.lang === "ar" ? st.use_ar : st.use_en, body };
     }
 
+    function lineIsRtl(line) {
+      const arCount = (line.match(/[\u0600-\u06FF]/g) || []).length;
+      const enCount = (line.match(/[A-Za-z]/g) || []).length;
+      return arCount > enCount;
+    }
+
     function toWordHtml(filename, content) {
-      const isRtl = /[\u0600-\u06FF]/.test(content);
-      const html = escapeHtml(content)
-        .replace(/^# (.*)$/gm, '<h1 style="color:#0F172A;font-size:17pt;border-bottom:2px solid #0F766E;padding-bottom:6px;">$1</h1>')
-        .replace(/^## (.*)$/gm, '<h2 style="color:#0F766E;font-size:13pt;margin-top:14px;">$1</h2>')
-        .replace(/\n/g, "<br/>");
-      return `\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(filename)}</title></head><body dir="${isRtl ? "rtl" : "ltr"}" style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.65;color:#1E293B;">${html}</body></html>`;
+      const lines = String(content || "").split(/\r?\n/);
+      const blocks = lines.map((raw) => {
+        const line = raw.trim();
+        if (!line) return '<p style="margin:6px 0;">&nbsp;</p>';
+        const rtl = lineIsRtl(line);
+        const dirAttr = rtl ? 'dir="rtl" align="right"' : 'dir="ltr" align="left"';
+        const dirCss = rtl ? 'direction:rtl;text-align:right;' : 'direction:ltr;text-align:left;';
+        if (line.startsWith("# ")) {
+          const txt = escapeHtml(line.slice(2));
+          return `<h1 ${dirAttr} style="color:#0F172A;font-size:16pt;border-bottom:2px solid #0F766E;padding-bottom:6px;margin:0 0 10px 0;${dirCss}">${txt}</h1>`;
+        }
+        if (line.startsWith("## ")) {
+          const txt = escapeHtml(line.slice(3));
+          return `<h2 ${dirAttr} style="color:#0F766E;font-size:13pt;margin:14px 0 6px 0;${dirCss}">${txt}</h2>`;
+        }
+        return `<p ${dirAttr} style="margin:3px 0;line-height:1.55;${dirCss}">${escapeHtml(raw)}</p>`;
+      }).join("\n");
+      return `\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(filename)}</title></head><body dir="ltr" style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.55;color:#1E293B;direction:ltr;text-align:left;">${blocks}</body></html>`;
     }
 
     function triggerDownload(filename, content, ext) {
