@@ -1,9 +1,25 @@
-# ScholarFlow AI
+# ScholarFlow Studio v4
 
-Bilingual (Arabic RTL / English LTR) multi-agent academic research publishing studio with isolated paper workspaces, per-paper file vaults, proofreading review cards, journal matching, formatting checklists, cover letter generator, and chronological audit log export.
+منصة أكاديمية موجهة ثنائية اللغة (العربية RTL / الإنجليزية LTR) من **8 مراحل متسلسلة ومقفولة**، مع:
+- قراءة ملفات Word (`.docx`) بالكامل داخل المتصفح عبر `mammoth.js`.
+- **المرحلة 7 الجديدة: لجنة التحكيم المحاكاة (4 وكلاء AI)** — محكّم المنهجية والإحصاء، محكّم الجدة العلمية والمراجع، محكّم اللغة والتنسيق، ورئيس التحرير (المُنسّق) مع قائمة تعديلات تفاعلية وجدول الرد على المحكّمين.
+- ربط آمن بنموذج **Gemini Helium (`gemini-helium`)** عبر **Netlify Functions** (`netlify/functions/gemini.js`) مع بقاء الوضع المحلي كبديل تلقائي إذا لم يُضف مفتاح API بعد.
+- تنزيل تلقائي لملف كل مرحلة بصيغة Word (`.doc`) مع تصحيح اتجاه الأسطر العربية والإنجليزية، وتحميل جميع الملفات الثمانية في ملف **ZIP** واحد بالمرحلة 8.
 
-## Deploy on GitHub Pages
-1. Upload `index.html`, `robots.txt`, `sitemap.xml`, and `.nojekyll` to a public GitHub repository.
-2. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
-3. Select branch `main` and folder `/ (root)`, then click **Save**.
-4. Replace `YOUR-USERNAME` and `scholarflow-ai` inside `robots.txt` and `sitemap.xml` with your actual GitHub Pages URL.
+## خطوات التفعيل والنشر على GitHub + Netlify
+
+1. فك الضغط عن `ScholarFlow_GitHub_Pages.zip`.
+2. ارفع الملفات التالية إلى مستودعك على GitHub بنفس المسارات:
+   - `index.html`
+   - `netlify.toml`
+   - `netlify/functions/gemini.js`
+   - `robots.txt`
+   - `sitemap.xml`
+3. في لوحة **Netlify** ← موقعك ← **Site configuration** ← **Environment variables** أضف متغيراً جديداً:
+   - **Key:** `GEMINI_API_KEY`
+   - **Value:** مفتاح API من [Google AI Studio](https://aistudio.google.com/)
+4. أعد نشر الموقع (أو انتظر التحديث التلقائي بعد الرفع على GitHub).
+
+> **ملاحظة الخصوصية (الطبقة المجانية):** عند استخدام الطبقة المجانية (Free Tier) في Google AI Studio، يُرجى استخدام نصوص تجريبية أو غير سرية لأن البيانات قد تُستخدم لتحسين منتجات جوجل. للأبحاث الخاصة غير المنشورة، يُنصح بتفعيل الطبقة المدفوعة (Paid Tier).
+>
+> **ملاحظة التحكيم:** لجنة التحكيم المحاكاة بالذكاء الاصطناعي تهدف لتجهيز بحثك قبل الإرسال وتقليل فرص الرفض الفوري، ولا تغني عن التحكيم البشري الرسمي للمجلات المفهرسة.

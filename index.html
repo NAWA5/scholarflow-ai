@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScholarFlow Studio v3 | رحلة النشر العلمي الموجهة خطوة بخطوة</title>
+  <title>ScholarFlow Studio v4 | رحلة النشر العلمي الموجهة + لجنة التحكيم (Gemini Helium)</title>
   <meta name="description" content="منصة أكاديمية موجهة بنظام المراحل المتسلسلة المقفولة: لا تنتقل للمرحلة التالية إلا بعد إكمال السابقة، مع شريط تقدم وتعليمات لكل مرحلة، تنزيل تلقائي لملف كل مرحلة، وكيل دردشة إرشادي، وحزمة ZIP نهائية بأسماء واضحة." />
   <meta property="og:title" content="ScholarFlow Studio v3 — رحلة النشر العلمي الموجهة" />
-  <meta property="og:description" content="7 مراحل متسلسلة من رفع البحث حتى التحميل النهائي الكامل مع تنزيل تلقائي لملفات كل مرحلة." />
+  <meta property="og:description" content="8 مراحل متسلسلة تشمل لجنة التحكيم المحاكاة (4 وكلاء AI) المرتبطة بنموذج Gemini Helium." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
@@ -106,6 +106,7 @@
           <input id="auto-dl-toggle" type="checkbox" class="accent-teal-400" checked />
           <span data-i18n="auto_dl_lbl">تنزيل تلقائي</span>
         </label>
+        <span id="ai-status-pill" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/10 text-[10px] font-bold text-slate-200"><span id="ai-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="ai-status-text">محلي</span></span>
         <button id="header-chat-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline" data-i18n="guide_chat_btn">المرشد</span>
@@ -167,7 +168,7 @@
     <aside id="stage-rail" class="hidden lg:block w-80 shrink-0">
       <div class="glass-card rounded-3xl p-4 sticky top-20 space-y-3">
         <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-extrabold uppercase tracking-wide text-slate-500" data-i18n="rail_title">مراحل النشر المتسلسلة (7)</h2>
+          <h2 class="text-xs font-extrabold uppercase tracking-wide text-slate-500" data-i18n="rail_title">مراحل النشر المتسلسلة (8)</h2>
           <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
             <i data-lucide="lock" class="w-3 h-3"></i>
             <span data-i18n="rail_locked_hint">بالترتيب</span>
@@ -179,7 +180,7 @@
             <i data-lucide="package-check" class="w-4 h-4 text-amber-300"></i>
             <span data-i18n="rail_zip_lbl">تحميل كل الملفات (ZIP)</span>
           </button>
-          <p class="text-[10px] text-slate-500 text-center mt-1.5" data-i18n="rail_zip_sub">7 ملفات منظمة ومسمّاة بحسب استخدامها</p>
+          <p class="text-[10px] text-slate-500 text-center mt-1.5" data-i18n="rail_zip_sub">8 ملفات منظمة ومسمّاة بحسب استخدامها</p>
         </div>
       </div>
     </aside>
@@ -275,6 +276,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="add-edit-btn" type="button" class="px-3.5 py-2 rounded-xl btn-navy text-xs font-bold inline-flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span data-i18n="add_edit_btn">إضافة تعديل</span></button>
+            <button id="ai-proofread-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span data-i18n="ai_proofread_btn">تدقيق ذكي (Helium)</span></button>
             <button id="accept-all-edits-btn" type="button" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span data-i18n="accept_all_btn">قبول جميع التعديلات</span></button>
           </div>
         </div>
@@ -307,6 +309,7 @@
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="run-scan-btn" type="button" class="px-4 py-2.5 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="scan-search" class="w-4 h-4"></i><span data-i18n="run_scan_btn">فحص النص الآن</span></button>
+              <button id="ai-paraphrase-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i><span data-i18n="ai_para_btn">صياغة أكاديمية (Helium)</span></button>
               <button id="apply-all-para-btn" type="button" class="px-3.5 py-2.5 rounded-xl btn-gold text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="wand-2" class="w-4 h-4"></i><span data-i18n="apply_all_para_btn">تطبيق كل الصياغات</span></button>
             </div>
           </div>
@@ -390,8 +393,66 @@
         </div>
       </section>
 
-      <!-- STAGE 7: SUBMISSION & ALL FILES ZIP BUNDLE -->
-      <section id="stage-panel-6" class="stage-panel hidden space-y-5">
+      <!-- STAGE 7: SIMULATED PEER REVIEW COMMITTEE (4 AI AGENTS) -->
+      <section id="stage-panel-6" class="stage-panel hidden space-y-4">
+        <div class="rounded-3xl bg-gradient-to-l from-[#0F172A] via-[#1E293B] to-[#0F766E] text-white p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[11px] font-bold">
+                  <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="pr_badge">لجنة تحكيم محاكاة — 4 وكلاء AI</span>
+                </span>
+                <span id="pr-mode-badge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-teal-200 text-[10px] font-bold"></span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold" data-i18n="pr_title">محاكاة التحكيم العلمي قبل الإرسال للمجلة</h3>
+              <p class="text-xs text-slate-200 leading-relaxed" data-i18n="pr_sub">تُرسل نسختك المعدّلة إلى 4 وكلاء متخصصين (المنهجية والإحصاء، الجدة والمراجع، اللغة والتنسيق، ثم رئيس التحرير) لإصدار قرار تحكيمي وقائمة تعديلات وجدول رد جاهز للمجلة.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+              <button id="run-peer-review-btn" type="button" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-lg transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="run-peer-review-lbl" data-i18n="pr_run_btn">تشغيل لجنة التحكيم (4 وكلاء)</span>
+              </button>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3 text-[11px] text-amber-100 leading-relaxed" data-i18n="pr_disclaimer">
+            تنبيه شفاف: هذا التحكيم هو محاكاة قبلية بالذكاء الاصطناعي لاكتشاف نقاط الضعف وتقليل فرص الرفض الفوري، ولا يُعد بديلاً رسمياً عن التحكيم البشري في المجلات المفهرسة.
+          </div>
+        </div>
+
+        <!-- Decision & Double-Blind Summary -->
+        <div id="pr-summary-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- 3 Reviewer Cards + Editor-in-Chief -->
+        <div id="pr-reviewers-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+        <!-- Prioritized Actionable Revision Checklist -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900" data-i18n="pr_checklist_title">قائمة تعديلات التحكيم (المطلوب قبل التقديم النهائي)</h3>
+              <p class="text-xs text-slate-600" data-i18n="pr_checklist_sub">راجع كل ملاحظة وضع علامة ✓ بعد التأكد من معالجتها لفتح المرحلة 8.</p>
+            </div>
+            <button id="pr-check-all-btn" type="button" class="text-[11px] font-bold text-teal-700 hover:underline" data-i18n="check_all_btn">تأشير الكل بعد المراجعة</button>
+          </div>
+          <div id="pr-checklist-box" class="space-y-2"></div>
+        </div>
+
+        <!-- Point-by-Point Rebuttal / Response to Reviewers -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900" data-i18n="pr_rebuttal_title">جدول الرد على المحكّمين (Point-by-Point Response)</h3>
+              <p class="text-xs text-slate-600" data-i18n="pr_rebuttal_sub">قابل للتعديل والنسخ — استخدمه للتدرب الآن أو عند وصول ملاحظات المجلة الحقيقية.</p>
+            </div>
+            <button id="copy-rebuttal-btn" type="button" class="px-3 py-1.5 rounded-xl btn-primary text-[11px] font-bold" data-i18n="copy_btn">نسخ</button>
+          </div>
+          <textarea id="pr-rebuttal-box" rows="7" dir="auto" class="w-full rounded-2xl border border-[#DDD6C9] p-3 text-xs leading-relaxed bg-[#FAF8F5]"></textarea>
+        </div>
+      </section>
+
+      <!-- STAGE 8: SUBMISSION & ALL FILES ZIP BUNDLE -->
+      <section id="stage-panel-7" class="stage-panel hidden space-y-5">
         <!-- Hero All-Files Download Card -->
         <div class="rounded-3xl bg-gradient-to-l from-[#0F172A] via-[#134E4A] to-[#0F766E] text-white p-6 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div class="space-y-1.5">
@@ -400,7 +461,7 @@
               <span data-i18n="s7_ready_badge">الحزمة النهائية الكاملة</span>
             </span>
             <h3 class="text-lg sm:text-xl font-extrabold" data-i18n="s7_hero_title">تحميل جميع ملفات البحث دفعة واحدة (ZIP)</h3>
-            <p class="text-xs text-teal-100 leading-relaxed" data-i18n="s7_hero_sub">تتضمن الحزمة جميع ملفات المراحل السبع + دليل استخدام يشرح وظيفة كل ملف وأيها ترفعه لبوابة المجلة — بأسماء واضحة ومنظمة.</p>
+            <p class="text-xs text-teal-100 leading-relaxed" data-i18n="s7_hero_sub">تتضمن الحزمة جميع ملفات المراحل الثماني + دليل استخدام يشرح وظيفة كل ملف وأيها ترفعه لبوابة المجلة — بأسماء واضحة ومنظمة.</p>
           </div>
           <button id="download-all-zip-btn" type="button" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold inline-flex items-center justify-center gap-2 shrink-0 shadow-lg transition">
             <i data-lucide="download" class="w-5 h-5"></i>
@@ -410,7 +471,7 @@
 
         <!-- Named Files Directory -->
         <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
-          <h3 class="text-sm sm:text-base font-extrabold text-slate-900" data-i18n="s7_files_title">قائمة جميع الملفات المسمّاة بحسب استخدامها (7 ملفات)</h3>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900" data-i18n="s7_files_title">قائمة جميع الملفات المسمّاة بحسب استخدامها (8 ملفات)</h3>
           <div id="s7-all-files-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
@@ -668,19 +729,30 @@
         fileBase: "06_Final_Revised_Manuscript",
         use_ar: "البحث النهائي المعدّل الجاهز للرفع في بوابة المجلة",
         use_en: "Final revised manuscript ready for submission",
-        inst_ar: ["اطلع على المقارنة المباشرة (قبل ← بعد) وسجل كل التعديلات المنفذة.", "ضع علامة ✓ في مربع «اعتماد النسخة النهائية» بالأسفل.", "اضغط «إكمال المرحلة» لتنزيل بحثك النهائي بصيغة Word وفتح المرحلة الأخيرة."],
+        inst_ar: ["اطلع على المقارنة المباشرة (قبل ← بعد) وسجل كل التعديلات المنفذة.", "ضع علامة ✓ في مربع «اعتماد النسخة النهائية» بالأسفل.", "اضغط «إكمال المرحلة» لتنزيل بحثك النهائي بصيغة Word وفتح المرحلة 7 (التحكيم المحاكي)."],
         inst_en: ["Review the live Before/After diff and action log.", "Tick the approval checkbox below.", "Complete Stage to auto-download your final revised Word file and unlock Stage 7."]
       },
       {
-        idx: 6, key: "bundle", icon: "package-check",
+        idx: 6, key: "peerreview", icon: "scale",
+        ar: "التحكيم المحاكي (4 وكلاء)", en: "Simulated Peer Review (4 Agents)",
+        sub_ar: "لجنة تحكيم محاكاة من 4 وكلاء (المنهجية، الجدة والمراجع، اللغة، رئيس التحرير) لفحص بحثك قبل الإرسال.",
+        sub_en: "4-agent mock peer review committee (Methodology, Novelty, Language, Editor-in-Chief).",
+        fileBase: "07_Mock_Peer_Review_And_Response",
+        use_ar: "تقرير لجنة التحكيم المحاكاة وجدول الرد على المحكّمين",
+        use_en: "Mock peer review report & rebuttal table",
+        inst_ar: ["اضغط «تشغيل لجنة التحكيم (4 وكلاء)» لتحليل نسختك المعدّلة.", "راجع ملاحظات المحكّمين الثلاثة وقرار رئيس التحرير وفحص إخفاء الهوية.", "أشّر على بنود قائمة تعديلات التحكيم لفتح المرحلة 8 وتنزيل التقرير تلقائياً."],
+        inst_en: ["Click Run Review Committee (4 Agents) to evaluate your revised paper.", "Review feedback from the 3 reviewers, Editor decision, and anonymization check.", "Tick the revision checklist items to unlock Stage 8 & auto-download the report."]
+      },
+      {
+        idx: 7, key: "bundle", icon: "package-check",
         ar: "التقديم وتحميل جميع الملفات", en: "Submission & Full ZIP Bundle",
-        sub_ar: "استكمل بيانات خطاب التغطية وحمّل جميع الملفات السبع في ملف ZIP واحد منظم.",
-        sub_en: "Finalize your cover letter and download all 7 named files in one ZIP archive.",
-        fileBase: "07_Cover_Letter_Submission_Package",
+        sub_ar: "استكمل بيانات خطاب التغطية وحمّل جميع الملفات الثمانية في ملف ZIP واحد منظم.",
+        sub_en: "Finalize your cover letter and download all 8 named files in one ZIP archive.",
+        fileBase: "08_Cover_Letter_Submission_Package",
         use_ar: "خطاب التغطية وحزمة التقديم (يُلصق في بوابة ScholarOne)",
         use_en: "Cover letter & submission checklist package",
-        inst_ar: ["تأكد من تعبئة بيانات المؤلف المراسل والجامعة وخطاب التغطية.", "اضغط «تحميل جميع الملفات (ZIP)» لتحصل على المجلد الكامل ودليل استخدام كل ملف.", "ارفع الملف 06 و05 وخطاب التغطية (07) فقط في بوابة المجلة عند التقديم."],
-        inst_en: ["Fill corresponding author details and review the cover letter.", "Click Download All Files (ZIP) to get all 7 named files plus a usage guide.", "Upload Files 06, 05, and Cover Letter (07) to the journal portal."]
+        inst_ar: ["تأكد من تعبئة بيانات المؤلف المراسل والجامعة وخطاب التغطية.", "اضغط «تحميل جميع الملفات (ZIP)» لتحصل على المجلد الكامل ودليل استخدام كل ملف.", "ارفع الملف 06 و05 وخطاب التغطية (08) فقط في بوابة المجلة عند التقديم."],
+        inst_en: ["Fill corresponding author details and review the cover letter.", "Click Download All Files (ZIP) to get all 8 named files plus a usage guide.", "Upload Files 06, 05, and Cover Letter (08) to the journal portal."]
       }
     ];
 
@@ -715,15 +787,16 @@
         overall_lbl: "التقدم الكلي", auto_dl_lbl: "تنزيل تلقائي", guide_chat_btn: "المرشد",
         drawer_title: "نوافذ الأبحاث المعزولة", drawer_sub: "كل بحث له مراحله وملفاته ودردشته",
         new_paper_btn: "إنشاء بحث جديد", isolated_note: "حفظ محلي معزول",
-        rail_title: "مراحل النشر المتسلسلة (7)", rail_locked_hint: "بالترتيب",
-        rail_zip_lbl: "تحميل كل الملفات (ZIP)", rail_zip_sub: "7 ملفات منظمة ومسمّاة بحسب استخدامها",
+        rail_title: "مراحل النشر المتسلسلة (8)", rail_locked_hint: "بالترتيب",
+        rail_zip_lbl: "تحميل كل الملفات (ZIP)", rail_zip_sub: "8 ملفات منظمة ومسمّاة بحسب استخدامها",
         stage_file_chip_lbl: "ملف هذه المرحلة (يُنزَّل تلقائياً)", preview_btn: "معاينة",
         stage_prog_lbl: "تقدم هذه المرحلة", instructions_title: "التعليمات المطلوبة لإكمال هذه المرحلة والانتقال للتالية",
         s1_upload_title: "ارفع ملف بحثك الأصلي (أو استخدم النص المحمّل)", s1_upload_sub: "يدعم قراءة ملفات Word (.docx) و.txt و.md بالكامل داخل المتصفح، مع استخراج الملخص والمراجع وملاحظات التدقيق تلقائياً.",
         upload_btn: "رفع ملف من جهازك", s1_text_title: "النص الأصلي للبحث (للمقارنة وفحص الاقتباس)", s1_meta_title: "البيانات الأساسية للبحث",
         meta_disc: "التخصص", meta_index: "الفهرسة", meta_apc: "ميزانية النشر ($)", meta_year: "سنة البيانات",
         s2_title: "قرارات التدقيق اللغوي والبيانات (Claude)", s2_sub: "اقبل أو ارفض كل تعديل؛ عند البت في جميع التعديلات تفتح المرحلة 3.",
-        add_edit_btn: "إضافة تعديل", accept_all_btn: "قبول جميع التعديلات",
+        add_edit_btn: "إضافة تعديل", accept_all_btn: "قبول جميع التعديلات", ai_proofread_btn: "تدقيق ذكي (Helium)", ai_para_btn: "صياغة أكاديمية (Helium)",
+        pr_badge: "لجنة تحكيم محاكاة — 4 وكلاء AI", pr_title: "محاكاة التحكيم العلمي قبل الإرسال للمجلة", pr_sub: "تُرسل نسختك المعدّلة إلى 4 وكلاء متخصصين (المنهجية والإحصاء، الجدة والمراجع، اللغة والتنسيق، ثم رئيس التحرير) لإصدار قرار تحكيمي وقائمة تعديلات وجدول رد جاهز للمجلة.", pr_run_btn: "تشغيل لجنة التحكيم (4 وكلاء)", pr_disclaimer: "تنبيه شفاف: هذا التحكيم هو محاكاة قبلية بالذكاء الاصطناعي لاكتشاف نقاط الضعف وتقليل فرص الرفض الفوري، ولا يُعد بديلاً رسمياً عن التحكيم البشري في المجلات المفهرسة.", pr_checklist_title: "قائمة تعديلات التحكيم (المطلوب قبل التقديم النهائي)", pr_checklist_sub: "راجع كل ملاحظة وضع علامة ✓ بعد التأكد من معالجتها لفتح المرحلة 8.", pr_rebuttal_title: "جدول الرد على المحكّمين (Point-by-Point Response)", pr_rebuttal_sub: "قابل للتعديل والنسخ — استخدمه للتدرب الآن أو عند وصول ملاحظات المجلة الحقيقية.",
         s3_title: "اختر المجلة العلمية المستهدفة (Scopus & WoS)", s3_sub: "مجلات ضمن ميزانية $0–$100. اضغط «اعتماد المجلة» لفتح المرحلة 4.",
         s4_title: "فحص نسبة الاقتباس/التكرار وإعادة الصياغة",
         s4_note: "فحص نصي محلي شفاف داخل المتصفح لاكتشاف التكرار والعبارات النمطية واقتراح صياغة أكاديمية. (فحص قواعد البيانات العالمية مثل Turnitin يتطلب اشتراكاً خارجياً).",
@@ -736,8 +809,8 @@
         print_btn: "طباعة / PDF", s6_approve_lbl: "راجعت الفرق بين النسخة الأصلية والمعدّلة وأعتمد هذه النسخة النهائية للانتقال لحزمة التقديم وتحميل جميع الملفات.",
         s6_log_title: "سجل كل الإجراءات المنفّذة على البحث",
         s7_ready_badge: "الحزمة النهائية الكاملة", s7_hero_title: "تحميل جميع ملفات البحث دفعة واحدة (ZIP)",
-        s7_hero_sub: "تتضمن الحزمة جميع ملفات المراحل السبع + دليل استخدام يشرح وظيفة كل ملف وأيها ترفعه لبوابة المجلة — بأسماء واضحة ومنظمة.",
-        s7_zip_btn: "تحميل جميع الملفات (ZIP)", s7_files_title: "قائمة جميع الملفات المسمّاة بحسب استخدامها (7 ملفات)",
+        s7_hero_sub: "تتضمن الحزمة جميع ملفات المراحل الثماني + دليل استخدام يشرح وظيفة كل ملف وأيها ترفعه لبوابة المجلة — بأسماء واضحة ومنظمة.",
+        s7_zip_btn: "تحميل جميع الملفات (ZIP)", s7_files_title: "قائمة جميع الملفات المسمّاة بحسب استخدامها (8 ملفات)",
         s7_em_title: "بيانات ملف End Matter والتقديم", s7_cover_title: "خطاب التغطية (Cover Letter)",
         pub_author: "المؤلف المراسل", pub_email: "البريد الأكاديمي", pub_affil: "الجامعة / الجهة",
         pub_irb: "الموافقة الأخلاقية (IRB)", pub_coi: "تضارب المصالح والتمويل", pub_reviewers: "محكّمان مقترحان",
@@ -754,15 +827,16 @@
         overall_lbl: "Overall", auto_dl_lbl: "Auto-download", guide_chat_btn: "Guide",
         drawer_title: "Isolated Paper Windows", drawer_sub: "Each paper has its own stages, files & chat",
         new_paper_btn: "New Paper", isolated_note: "Isolated local storage",
-        rail_title: "Sequential Stages (7)", rail_locked_hint: "Locked in order",
-        rail_zip_lbl: "Download All Files (ZIP)", rail_zip_sub: "7 named files organized by purpose",
+        rail_title: "Sequential Stages (8)", rail_locked_hint: "Locked in order",
+        rail_zip_lbl: "Download All Files (ZIP)", rail_zip_sub: "8 named files organized by purpose",
         stage_file_chip_lbl: "Stage file (auto-downloads)", preview_btn: "Preview",
         stage_prog_lbl: "Stage Progress", instructions_title: "Required steps to complete this stage & unlock the next",
         s1_upload_title: "Upload your original manuscript (or use loaded text)", s1_upload_sub: "Reads full Word (.docx), .txt & .md files right in your browser, auto-extracting Abstract, References & Proofreading notes.",
         upload_btn: "Upload from Device", s1_text_title: "Original Manuscript Text (Baseline)", s1_meta_title: "Basic Paper Details",
         meta_disc: "Discipline", meta_index: "Indexing", meta_apc: "Budget ($)", meta_year: "Data Year",
         s2_title: "Proofreading & Data Audit (Claude)", s2_sub: "Accept or reject every edit to unlock Stage 3.",
-        add_edit_btn: "Add Edit", accept_all_btn: "Accept All",
+        add_edit_btn: "Add Edit", accept_all_btn: "Accept All", ai_proofread_btn: "AI Audit (Helium)", ai_para_btn: "AI Paraphrase (Helium)",
+        pr_badge: "Mock Review Committee — 4 AI Agents", pr_title: "Pre-Submission Simulated Peer Review", pr_sub: "Sends your revised manuscript to 4 specialized agents (Methodology, Novelty & References, Language & Format, and Editor-in-Chief) for a structured decision and rebuttal table.", pr_run_btn: "Run Review Committee (4 Agents)", pr_disclaimer: "Transparency note: AI simulated peer review helps catch issues before submission and does not replace official human peer review at indexed journals.", pr_checklist_title: "Review Revision Checklist (Required before final submission)", pr_checklist_sub: "Check off each item after addressing it to unlock Stage 8.", pr_rebuttal_title: "Point-by-Point Response to Reviewers", pr_rebuttal_sub: "Editable & ready to copy when responding to real journal reviewers.",
         s3_title: "Choose Target Journal (Scopus & WoS)", s3_sub: "Free $0 subscription tracks. Lock a journal to unlock Stage 4.",
         s4_title: "Local Similarity Check & Paraphrasing",
         s4_note: "Transparent local check for repetition and academic boilerplate with one-click paraphrases. (Web-wide Turnitin checks require external API access.)",
@@ -775,8 +849,8 @@
         print_btn: "Print / PDF", s6_approve_lbl: "I reviewed the diff and approve this final revised manuscript to unlock the submission bundle.",
         s6_log_title: "Complete Edit History",
         s7_ready_badge: "Complete Final Bundle", s7_hero_title: "Download All Paper Files in One ZIP",
-        s7_hero_sub: "Includes all 7 clearly named stage files plus a usage guide explaining which files to upload to the journal portal.",
-        s7_zip_btn: "Download All Files (ZIP)", s7_files_title: "All 7 Files Named by Purpose",
+        s7_hero_sub: "Includes all 8 clearly named stage files plus a usage guide explaining which files to upload to the journal portal.",
+        s7_zip_btn: "Download All Files (ZIP)", s7_files_title: "All 8 Files Named by Purpose",
         s7_em_title: "End Matter Details", s7_cover_title: "Cover Letter",
         pub_author: "Corresponding Author", pub_email: "Academic Email", pub_affil: "Affiliation",
         pub_irb: "IRB Approval", pub_coi: "Funding & COI", pub_reviewers: "2 Suggested Reviewers",
@@ -1024,7 +1098,317 @@
     } catch {}
 
     function save() { try { localStorage.setItem("scholarflow_real_v4", JSON.stringify(state)); } catch {} }
-    function getP() { return state.papers.find(x => x.id === state.activePaperId) || state.papers[0]; }
+    function getP() { const p = state.papers.find(x => x.id === state.activePaperId) || state.papers[0]; if (p) ensurePeerReview(p); return p; }
+    function ensurePeerReview(p) {
+      if (!p.peerReview || typeof p.peerReview !== "object") {
+        p.peerReview = {
+          ranAt: null,
+          mode: "local",
+          decision: "",
+          overallScore: null,
+          editorSummary: "",
+          blindCheck: { ok: true, issues: [] },
+          reviewers: [],
+          actionItems: [],
+          rebuttalText: ""
+        };
+      }
+      return p.peerReview;
+    }
+
+    // =========================================================================
+    // 3B. GEMINI HELIUM API CLIENT (via secure Netlify Function)
+    // =========================================================================
+    let aiState = { checked: false, configured: false, model: "gemini-helium" };
+
+    async function checkAiAvailability() {
+      try {
+        const res = await fetch("/.netlify/functions/gemini", { method: "GET" });
+        if (res.ok) {
+          const data = await res.json();
+          aiState.configured = Boolean(data && data.configured);
+          aiState.model = data?.model || "gemini-helium";
+        } else {
+          aiState.configured = false;
+        }
+      } catch {
+        aiState.configured = false;
+      }
+      aiState.checked = true;
+      updateAiStatusUI();
+    }
+
+    function updateAiStatusUI() {
+      const dot = document.getElementById("ai-status-dot");
+      const txt = document.getElementById("ai-status-text");
+      const badge = document.getElementById("pr-mode-badge");
+      if (dot && txt) {
+        dot.className = `w-2 h-2 rounded-full ${aiState.configured ? "bg-emerald-400" : "bg-amber-400"}`;
+        txt.textContent = aiState.configured
+          ? (state.lang === "ar" ? "Gemini Helium متصل" : "Gemini Helium Live")
+          : (state.lang === "ar" ? "الوضع المحلي" : "Local Fallback");
+      }
+      if (badge) {
+        badge.textContent = aiState.configured
+          ? (state.lang === "ar" ? "متصل بـ Gemini Helium" : "Live: Gemini Helium")
+          : (state.lang === "ar" ? "بديل محلي (أضف GEMINI_API_KEY في Netlify للتفعيل الحي)" : "Local mode (add GEMINI_API_KEY in Netlify)");
+      }
+    }
+
+    async function callGeminiHelium({ prompt, systemInstruction = "", thinkingLevel = "medium", jsonMode = false, maxOutputTokens = 8192 }) {
+      const res = await fetch("/.netlify/functions/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, systemInstruction, thinkingLevel, jsonMode, maxOutputTokens })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `HTTP ${res.status}`);
+        err.code = data.code || "API_ERROR";
+        throw err;
+      }
+      return data.text || "";
+    }
+
+    function safeJsonParse(raw) {
+      if (!raw) return null;
+      const cleaned = String(raw).replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      try { return JSON.parse(cleaned); } catch {}
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+      if (start !== -1 && end > start) {
+        try { return JSON.parse(cleaned.slice(start, end + 1)); } catch {}
+      }
+      return null;
+    }
+
+    function checkDoubleBlindLeak(p) {
+      const text = p.revisedText || p.originalText || "";
+      const issues = [];
+      const author = (p.publishMeta?.author || "").trim();
+      const affil = (p.publishMeta?.affiliation || "").trim();
+      const email = (p.publishMeta?.email || "").trim();
+      if (author && author.length >= 4 && new RegExp(author.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(text)) {
+        issues.push(state.lang === "ar" ? `اسم المؤلف ظاهر داخل المتن: "${author}"` : `Author name found in manuscript: "${author}"`);
+      }
+      if (email && text.toLowerCase().includes(email.toLowerCase())) {
+        issues.push(state.lang === "ar" ? `البريد الإلكتروني ظاهر داخل المتن: "${email}"` : `Email found in manuscript: "${email}"`);
+      }
+      if (affil && affil.length >= 8 && new RegExp(affil.split(",")[0].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(text)) {
+        issues.push(state.lang === "ar" ? `الجهة/الجامعة مذكورة داخل المتن: "${affil.split(",")[0].trim()}"` : `Affiliation found in manuscript: "${affil.split(",")[0].trim()}"`);
+      }
+      return { ok: issues.length === 0, issues };
+    }
+
+    function buildRebuttalText(p, actionItems) {
+      const j = JOURNALS_CATALOG.find(x => x.id === p.selectedJournalId);
+      const header = `Response to Reviewers — ${p.title}\nTarget Journal: ${j ? j.name : "[Target Journal]"}\nDate: ${new Date().toISOString().slice(0, 10)}\n${"=".repeat(55)}\n`;
+      if (!actionItems || !actionItems.length) return header + "\nNo revision items recorded yet.";
+      return header + "\n" + actionItems.map((item, i) => {
+        const sev = item.severity === "major" ? "Major" : "Minor";
+        return `${i + 1}. [${sev} — ${item.reviewer}]\nComment: ${item.comment}\nAuthor Response: We appreciate this comment. ${item.done ? "The manuscript has been updated accordingly." : "[Write your response and page/line number here]."}\nChange Made: ${item.suggestedFix || "[Describe edit]"}\n`;
+      }).join("\n");
+    }
+
+    function runLocalPeerReviewAudit(p) {
+      const ar = state.lang === "ar";
+      const text = (p.revisedText || p.originalText || "").trim();
+      const words = text.split(/\s+/).filter(Boolean).length;
+      const absWords = (p.abstractText || "").split(/\s+/).filter(Boolean).length;
+      const sim = analyzeSim(p);
+      const errRefs = p.refAudit.filter(r => r.status === "error").length;
+      const warnRefs = p.refAudit.filter(r => r.status === "warn").length;
+      const hasLimitations = /limitation|قيود الدراسة|محددات/i.test(text);
+      const hasEthics = /irb|ethic|approval|consent|موافقة أخلاقية/i.test(text);
+      const hasStats = /p\s*[<>=]|cronbach|regression|correlation|sd\s*=|mean/i.test(text);
+      const blind = checkDoubleBlindLeak(p);
+
+      const r1Major = [];
+      if (!hasStats) r1Major.push(ar ? "لا تظهر مؤشرات إحصائية واضحة (مثل p-value أو SD أو اختبار إحصائي) في النص المفحوص." : "No clear statistical metrics (e.g., p-value, SD, test name) detected.");
+      if (!hasEthics) r1Major.push(ar ? "يرجى توضيح رقم الموافقة الأخلاقية (IRB) أو آلية أخذ موافقة المشاركين." : "Clarify IRB approval number or informed consent process.");
+      const r1Score = Math.max(4, 9 - r1Major.length * 1.5);
+
+      const r2Major = [];
+      if (errRefs > 0) r2Major.push(ar ? `يوجد ${errRefs} مرجع غير مطابق يجب استبداله بمرجع موثّق بـ DOI.` : `${errRefs} unverified reference(s) must be replaced with DOI-verified sources.`);
+      if (warnRefs > 0) r2Major.push(ar ? `يوجد ${warnRefs} مرجع ينقصه رابط DOI.` : `${warnRefs} reference(s) missing DOI.`);
+      if (p.refAudit.length < 5) r2Major.push(ar ? "عدد المراجع المستخرجة منخفض — يُنصح بإضافة دراسات حديثة (آخر 5 سنوات)." : "Low extracted reference count — consider adding recent studies.");
+      const r2Score = Math.max(4, 9 - errRefs * 2 - (p.refAudit.length < 5 ? 1 : 0));
+
+      const r3Major = [];
+      if (absWords > 250) r3Major.push(ar ? `الملخص طويل (${absWords} كلمة) ويتجاوز الحد المعتاد (250 كلمة).` : `Abstract (${absWords} words) exceeds 250-word limit.`);
+      if (words > 3000) r3Major.push(ar ? `المتن الأساسي (${words} كلمة) قد يتجاوز حد بعض المجلات (3,000 كلمة).` : `Main text (${words} words) may exceed 3,000-word journal limits.`);
+      if (!hasLimitations) r3Major.push(ar ? "لم يتم رصد قسم واضح لـ قيود الدراسة (Limitations) في المناقشة." : "No clear Limitations subsection detected.");
+      if (sim.flagged.length > 0) r3Major.push(ar ? `توجد ${sim.flagged.length} عبارات نمطية قابلة لإعادة الصياغة في المرحلة 4.` : `${sim.flagged.length} boilerplate phrase(s) flagged in Stage 4.`);
+      const r3Score = Math.max(4, 9 - r3Major.length);
+
+      const avg = Number(((r1Score + r2Score + r3Score) / 3).toFixed(1));
+      const decision = avg >= 8 && errRefs === 0 && blind.ok ? "Minor Revision" : (avg >= 6 ? "Major Revision" : "Major Revision");
+
+      const reviewers = [
+        {
+          role: ar ? "محكّم المنهجية والإحصاء" : "Methodology & Statistics Reviewer",
+          icon: "bar-chart-3",
+          score: r1Score,
+          recommendation: r1Major.length === 0 ? "Minor Revision" : "Major Revision",
+          strengths: [ar ? `تم فحص نص بحجم ${words} كلمة بنجاح.` : `Evaluated ${words}-word manuscript.`, hasStats ? (ar ? "تتوفر مؤشرات إحصائية داخل النص." : "Statistical indicators present.") : (ar ? "بنية النص قابلة للتطوير الإحصائي." : "Structure ready for statistical detailing.")],
+          major: r1Major,
+          minor: [ar ? "تأكد من مطابقة جميع الأرقام في الجداول مع الملخص والمتن." : "Cross-check all table values with abstract and body text."]
+        },
+        {
+          role: ar ? "محكّم الجدة العلمية والمراجع" : "Novelty & References Reviewer",
+          icon: "book-marked",
+          score: r2Score,
+          recommendation: errRefs > 0 ? "Major Revision" : "Minor Revision",
+          strengths: [ar ? `تم رصد ${p.refAudit.length} مرجعاً في سجل المراجع.` : `${p.refAudit.length} references logged.`],
+          major: r2Major,
+          minor: [ar ? "وضّح في نهاية المقدمة الفجوة البحثية وما الذي يضيفه بحثك." : "Explicitly state the research gap at the end of Introduction."]
+        },
+        {
+          role: ar ? "محكّم اللغة والتنسيق" : "Language & Structure Reviewer",
+          icon: "file-text",
+          score: r3Score,
+          recommendation: r3Major.length >= 2 ? "Major Revision" : "Minor Revision",
+          strengths: [ar ? `مؤشر التشابه المحلي: ${sim.score}%.` : `Local similarity score: ${sim.score}%.`],
+          major: r3Major,
+          minor: [ar ? "راجع اتساق العناوين المختصرة ووضوح الجداول والأشكال." : "Verify running title and figure/table captions."]
+        }
+      ];
+
+      const actionItems = [];
+      let aid = 1;
+      reviewers.forEach(r => {
+        r.major.forEach(m => actionItems.push({ id: `pr-${aid++}`, severity: "major", reviewer: r.role, comment: m, suggestedFix: ar ? "عدّل القسم المعني في بحثك ثم أشّر هنا." : "Update section then check off.", done: false }));
+        r.minor.forEach(m => actionItems.push({ id: `pr-${aid++}`, severity: "minor", reviewer: r.role, comment: m, suggestedFix: ar ? "تحسين موصى به قبل الإرسال." : "Recommended polish.", done: false }));
+      });
+      if (!blind.ok) {
+        blind.issues.forEach(iss => actionItems.unshift({ id: `pr-${aid++}`, severity: "major", reviewer: ar ? "رئيس التحرير (إخفاء الهوية)" : "Editor (Blind Check)", comment: iss, suggestedFix: ar ? "انقل البيانات الشخصية إلى ملف End Matter." : "Move identifiers to End Matter.", done: false }));
+      }
+
+      return {
+        ranAt: new Date().toISOString(),
+        mode: "local",
+        decision,
+        overallScore: avg,
+        editorSummary: ar
+          ? `فحص أولي محلي (بدون مفتاح Gemini API بعد): حصل البحث على متوسط ${avg}/10 بقرار مبدئي «${decision}». عالج الملاحظات الرئيسية ثم فعّل مفتاح GEMINI_API_KEY في Netlify للحصول على تحكيم أعمق بـ 4 وكلاء Gemini Helium.`
+          : `Local pre-review complete (${avg}/10, ${decision}). Add GEMINI_API_KEY in Netlify to enable full 4-agent Gemini Helium peer review.`,
+        blindCheck: blind,
+        reviewers,
+        actionItems,
+        rebuttalText: buildRebuttalText(p, actionItems)
+      };
+    }
+
+    async function runPeerReviewCommittee() {
+      const p = getP();
+      const ar = state.lang === "ar";
+      const btn = document.getElementById("run-peer-review-btn");
+      const lbl = document.getElementById("run-peer-review-lbl");
+      const text = (p.revisedText || p.originalText || p.abstractText || "").trim();
+      if (text.length < 30) {
+        showToast(ar ? "أضف نص البحث في المرحلة 1 أو 6 قبل تشغيل التحكيم." : "Add manuscript text first.");
+        return;
+      }
+
+      const j = JOURNALS_CATALOG.find(x => x.id === p.selectedJournalId);
+      const blind = checkDoubleBlindLeak(p);
+      btn.disabled = true;
+      lbl.textContent = ar ? "جارٍ تشغيل الوكلاء الأربعة..." : "Running 4 agents...";
+
+      if (!aiState.configured) {
+        p.peerReview = runLocalPeerReviewAudit(p);
+        logEvent(p, "07_peerreview", "تشغيل التحكيم المحاكي (الوضع المحلي)", "Ran local mock peer review");
+        save(); render();
+        btn.disabled = false;
+        lbl.textContent = ar ? "إعادة تشغيل لجنة التحكيم" : "Re-run Committee";
+        showToast(ar ? "تم التحكيم المحلي ✓ (أضف GEMINI_API_KEY في Netlify لتفعيل Gemini Helium)" : "Local audit done ✓");
+        return;
+      }
+
+      try {
+        const langInstr = ar ? "Write all feedback values in clear professional Arabic (keep technical/English terms or citations as needed)." : "Write all feedback values in clear academic English.";
+        const paperContext = `Target Journal: ${j ? j.name : "General Scopus/WoS Q1/Q2"}\nTitle: ${p.title}\nAbstract:\n${p.abstractText || "(not extracted)"}\n\nReferences (${p.refAudit.length}):\n${p.refAudit.slice(0, 25).map(r => `${r.num}. ${r.citation} [${r.status}${r.doi ? ", doi:" + r.doi : ""}]`).join("\n")}\n\nManuscript Text:\n${text.slice(0, 60000)}`;
+        const schemaHint = `Return STRICT JSON only with keys: {"score": number (1-10), "recommendation": "Accept"|"Minor Revision"|"Major Revision"|"Reject", "strengths": string[], "major": string[], "minor": string[]}. Keep each array to 2-4 concise, specific, evidence-grounded items.`;
+
+        // Step 1: Run 3 specialized reviewers IN PARALLEL
+        const [r1Raw, r2Raw, r3Raw] = await Promise.all([
+          callGeminiHelium({
+            thinkingLevel: "medium",
+            jsonMode: true,
+            systemInstruction: `You are Reviewer 1: Strict Methodology & Statistics Peer Reviewer for a peer-reviewed journal. Focus on study design, sampling, bias, statistical tests, table/text consistency, ethics/IRB, and reporting guidelines (STROBE/CONSORT/PRISMA). ${langInstr} ${schemaHint}`,
+            prompt: paperContext
+          }),
+          callGeminiHelium({
+            thinkingLevel: "medium",
+            jsonMode: true,
+            systemInstruction: `You are Reviewer 2: Domain Novelty & References Peer Reviewer. Focus on research gap, originality, contribution to the field, comparison with literature, and reference accuracy/recency. ${langInstr} ${schemaHint}`,
+            prompt: paperContext
+          }),
+          callGeminiHelium({
+            thinkingLevel: "medium",
+            jsonMode: true,
+            systemInstruction: `You are Reviewer 3: Academic Language, IMRaD Structure & Journal Formatting Reviewer. Focus on clarity, flow, academic tone, Limitations, abstract quality, and adherence to target journal guidelines. ${langInstr} ${schemaHint}`,
+            prompt: paperContext
+          })
+        ]);
+
+        const r1 = safeJsonParse(r1Raw) || { score: 7, recommendation: "Major Revision", strengths: [], major: [r1Raw.slice(0, 220)], minor: [] };
+        const r2 = safeJsonParse(r2Raw) || { score: 7, recommendation: "Major Revision", strengths: [], major: [r2Raw.slice(0, 220)], minor: [] };
+        const r3 = safeJsonParse(r3Raw) || { score: 7, recommendation: "Minor Revision", strengths: [], major: [r3Raw.slice(0, 220)], minor: [] };
+
+        const reviewers = [
+          { role: ar ? "محكّم المنهجية والإحصاء" : "Methodology & Statistics Reviewer", icon: "bar-chart-3", ...r1 },
+          { role: ar ? "محكّم الجدة العلمية والمراجع" : "Novelty & References Reviewer", icon: "book-marked", ...r2 },
+          { role: ar ? "محكّم اللغة والتنسيق" : "Language & Structure Reviewer", icon: "file-text", ...r3 }
+        ];
+
+        // Step 2: Editor-in-Chief Meta-Reviewer synthesis
+        const editorRaw = await callGeminiHelium({
+          thinkingLevel: "high",
+          jsonMode: true,
+          systemInstruction: `You are the Editor-in-Chief synthesizing 3 independent peer review reports. Weigh strengths vs flaws, resolve contradictions, and issue a decisive realistic editorial decision. ${langInstr} Return STRICT JSON: {"decision": "Accept"|"Minor Revision"|"Major Revision"|"Reject", "overallScore": number (1-10), "editorSummary": string}`,
+          prompt: `Title: ${p.title}\nTarget Journal: ${j ? j.name : "TBD"}\nDouble-Blind Check OK: ${blind.ok}\n\nReviewer 1:\n${JSON.stringify(r1)}\n\nReviewer 2:\n${JSON.stringify(r2)}\n\nReviewer 3:\n${JSON.stringify(r3)}`
+        });
+        const editor = safeJsonParse(editorRaw) || {
+          decision: "Major Revision",
+          overallScore: Number((((Number(r1.score) || 7) + (Number(r2.score) || 7) + (Number(r3.score) || 7)) / 3).toFixed(1)),
+          editorSummary: editorRaw.slice(0, 400)
+        };
+
+        const actionItems = [];
+        let aid = 1;
+        if (!blind.ok) {
+          blind.issues.forEach(iss => actionItems.push({ id: `pr-${aid++}`, severity: "major", reviewer: ar ? "رئيس التحرير (إخفاء الهوية)" : "Editor (Blind Check)", comment: iss, suggestedFix: ar ? "انقل البيانات إلى End Matter." : "Move to End Matter.", done: false }));
+        }
+        reviewers.forEach(r => {
+          (r.major || []).forEach(m => actionItems.push({ id: `pr-${aid++}`, severity: "major", reviewer: r.role, comment: m, suggestedFix: ar ? "عدّل القسم المعني في بحثك." : "Revise manuscript section.", done: false }));
+          (r.minor || []).forEach(m => actionItems.push({ id: `pr-${aid++}`, severity: "minor", reviewer: r.role, comment: m, suggestedFix: ar ? "تحسين إضافي قبل الإرسال." : "Polish before submission.", done: false }));
+        });
+
+        p.peerReview = {
+          ranAt: new Date().toISOString(),
+          mode: "gemini-helium",
+          decision: editor.decision || "Major Revision",
+          overallScore: Number(editor.overallScore) || 7,
+          editorSummary: editor.editorSummary || "",
+          blindCheck: blind,
+          reviewers,
+          actionItems,
+          rebuttalText: buildRebuttalText(p, actionItems)
+        };
+        logEvent(p, "07_peerreview", `إتمام تحكيم Gemini Helium (${p.peerReview.decision})`, `Gemini Helium peer review: ${p.peerReview.decision}`);
+        save(); render();
+        showToast(ar ? `✅ اكتمل التحكيم عبر Gemini Helium (${p.peerReview.decision})` : `✅ Peer review complete (${p.peerReview.decision})`);
+      } catch (err) {
+        p.peerReview = runLocalPeerReviewAudit(p);
+        save(); render();
+        showToast(ar ? `تعذر الاتصال بـ Gemini Helium (${err.message}) — تم التحويل للفحص المحلي.` : `API error — fell back to local audit.`);
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = ar ? "إعادة تشغيل لجنة التحكيم" : "Re-run Committee";
+      }
+    }
+
     function logEvent(p, stage, msg_ar, msg_en) { p.logs.unshift({ ts: new Date().toISOString(), stage, msg_ar, msg_en }); }
 
     // =========================================================================
@@ -1091,15 +1475,25 @@
         const ok = !!p.finalApproved;
         return { pct: ok ? 100 : 50, ready: ok, msg: ok ? (ar ? "تم اعتماد النسخة النهائية!" : "Final paper approved!") : (ar ? "ضع علامة ✓ على مربع اعتماد النسخة النهائية." : "Tick the approval checkbox.") };
       }
-      // stage 6
-      const pct = Math.min(100, Math.round((p.completedStages.length / 6) * 100));
-      return { pct, ready: true, msg: ar ? "كل ملفاتك جاهزة للتحميل كـ ZIP!" : "All files ready for ZIP download!" };
+      if (idx === 6) {
+        const pr = ensurePeerReview(p);
+        if (!pr.ranAt) return { pct: 0, ready: false, msg: ar ? "اضغط «تشغيل لجنة التحكيم (4 وكلاء)» لإصدار التقرير." : "Run the 4-agent review committee first." };
+        const total = pr.actionItems.length;
+        const done = pr.actionItems.filter(a => a.done).length;
+        if (!total) return { pct: 100, ready: true, msg: ar ? "اكتمل التحكيم — جاهز لفتح حزمة التقديم!" : "Review complete — ready for Stage 8!" };
+        const pct = Math.round(30 + (done / total) * 70);
+        const ready = done === total;
+        return { pct, ready, msg: ready ? (ar ? "تمت معالجة كل ملاحظات التحكيم! جاهز للانتقال للمرحلة 8." : "All review items checked! Ready for Stage 8.") : (ar ? `تبقّى ${total - done} ملاحظة تحكيمية بحاجة لتأشير المعالجة.` : `${total - done} review item(s) left to check off.`) };
+      }
+      // stage 7 (final ZIP bundle)
+      const pct = Math.min(100, Math.round((p.completedStages.length / 7) * 100));
+      return { pct, ready: true, msg: ar ? "كل ملفاتك الثمانية جاهزة للتحميل كـ ZIP!" : "All 8 files ready for ZIP download!" };
     }
 
     function getOverallProgress(p) {
       let sum = 0;
-      for (let i = 0; i < 6; i++) sum += p.completedStages.includes(i) ? 100 : getStageProgress(p, i).pct;
-      return Math.round(sum / 6);
+      for (let i = 0; i < 7; i++) sum += p.completedStages.includes(i) ? 100 : getStageProgress(p, i).pct;
+      return Math.round(sum / 7);
     }
 
     // =========================================================================
@@ -1123,6 +1517,11 @@
         body = `# ${st.fileBase}\nPaper: ${p.title}\nRunning Title: ${p.runningTitle}\nJournal: ${j ? j.name : "TBD"}\n\n## Formatting Checklist\n` + p.checklist.map(c => `- [${c.ok ? "x" : " "}] ${c.ar} (${c.en})`).join("\n") + `\n\n## Verified References\n` + (p.refAudit.map(r => `${r.num}. ${r.citation}${r.doi ? " doi:" + r.doi : ""} [${r.status}]`).join("\n") || "None.") + `\n\n## End Matter\nAuthor: ${p.publishMeta.author}\nEmail: ${p.publishMeta.email || "[Pending]"}\nAffiliation: ${p.publishMeta.affiliation || "[Pending]"}\nIRB: ${p.publishMeta.irb || "[Pending]"}\nCOI & Funding: ${p.publishMeta.coi}\nSuggested Reviewers: ${p.publishMeta.reviewers || "[Pending]"}`;
       } else if (stageKey === "tracking") {
         body = `# ${p.title}\nRunning Title: ${p.runningTitle}\nTarget Journal: ${j ? j.name : "TBD"}\nYear: ${p.criteria.dataYear}\n\n## Structured Abstract\n${p.abstractText}\n\n## Final Revised Text\n${p.revisedText}\n\n## References\n` + p.refAudit.map(r => `${r.num}. ${r.citation}${r.doi ? " doi:" + r.doi : ""}`).join("\n");
+      } else if (stageKey === "peerreview") {
+        const pr = ensurePeerReview(p);
+        body = `# ${st.fileBase}\nPaper: ${p.title}\nMode: ${pr.mode === "gemini-helium" ? "Gemini Helium (4-Agent AI)" : "Local Pre-Review Audit"}\nDecision: ${pr.decision || "Pending"}\nOverall Score: ${pr.overallScore ?? "-"}/10\nDouble-Blind Anonymization: ${pr.blindCheck?.ok ? "PASS" : "CHECK ISSUES"}\n\n## Editor-in-Chief Summary\n${pr.editorSummary || "Not run yet."}\n\n## Reviewer Reports\n` +
+          (pr.reviewers || []).map(r => `### ${r.role} (${r.score}/10 — ${r.recommendation})\nStrengths:\n- ${(r.strengths || []).join("\n- ")}\nMajor Comments:\n- ${(r.major || []).join("\n- ") || "None"}\nMinor Comments:\n- ${(r.minor || []).join("\n- ") || "None"}`).join("\n\n") +
+          `\n\n## Point-by-Point Response\n${pr.rebuttalText || ""}`;
       } else {
         body = `# ${st.fileBase}\nTarget Journal: ${j ? j.name : "TBD"}\n\n## Cover Letter\n${buildCoverLetter(p)}`;
       }
@@ -1177,7 +1576,7 @@
       });
       const readme = `دليل استخدام ملفات البحث — ${p.title} (${p.runId})\n========================================\n\n` +
         STAGES.map(s => `• ${p.runId}_${s.fileBase}.doc\n  الاستخدام: ${s.use_ar}\n`).join("\n") +
-        `\nالملفات المطلوبة للرفع في بوابة المجلة (مثل ScholarOne):\n1) 06_Final_Revised_Manuscript.doc (متن البحث النهائي دون أسماء)\n2) 05_References_DOI_And_EndMatter.doc (بيانات End Matter المنفصلة)\n3) 07_Cover_Letter_Submission_Package.doc (خطاب التغطية)\n`;
+        `\nالملفات المطلوبة للرفع في بوابة المجلة (مثل ScholarOne):\n1) 06_Final_Revised_Manuscript.doc (متن البحث النهائي دون أسماء)\n2) 05_References_DOI_And_EndMatter.doc (بيانات End Matter المنفصلة)\n3) 08_Cover_Letter_Submission_Package.doc (خطاب التغطية)\n4) احتفظ بملف 07_Mock_Peer_Review_And_Response.doc للتدريب وجدول الرد عند وصول تحكيم المجلة.\n`;
       entries.push({ name: `00_README_دليل_استخدام_الملفات.txt`, content: "\ufeff" + readme });
       const blob = buildZipBlob(entries);
       const url = URL.createObjectURL(blob);
@@ -1185,7 +1584,7 @@
       a.href = url; a.download = `${p.runId}_All_ScholarFlow_Files.zip`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast(state.lang === "ar" ? "تم تحميل جميع الملفات (7 ملفات + دليل الاستخدام) في ZIP ✓" : "Downloaded all 7 files + guide in ZIP ✓");
+      showToast(state.lang === "ar" ? "تم تحميل جميع الملفات (8 ملفات + دليل الاستخدام) في ZIP ✓" : "Downloaded all 8 files + guide in ZIP ✓");
     }
 
     function buildCoverLetter(p) {
@@ -1230,7 +1629,7 @@
               ${state.papers.length > 1 ? `<button type="button" data-del-paper="${escapeHtml(p.id)}" class="text-slate-400 hover:text-rose-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ""}
             </div>
             <div class="text-xs font-bold text-white mt-1 line-clamp-2">${escapeHtml(p.title)}</div>
-            <div class="text-[10px] text-slate-300 mt-1.5">${pct}% • ${state.lang === "ar" ? `المرحلة ${p.currentStage + 1}/7` : `Stage ${p.currentStage + 1}/7`}</div>
+            <div class="text-[10px] text-slate-300 mt-1.5">${pct}% • ${state.lang === "ar" ? `المرحلة ${p.currentStage + 1}/8` : `Stage ${p.currentStage + 1}/8`}</div>
           </div>`;
       }).join("");
       list.querySelectorAll("[data-pick-paper]").forEach(el => el.addEventListener("click", e => {
@@ -1302,7 +1701,7 @@
       const sp = getStageProgress(p, s.idx);
       const done = p.completedStages.includes(s.idx);
 
-      document.getElementById("stage-num-badge").textContent = ar ? `المرحلة ${s.idx + 1} من 7` : `Stage ${s.idx + 1} of 7`;
+      document.getElementById("stage-num-badge").textContent = ar ? `المرحلة ${s.idx + 1} من 8` : `Stage ${s.idx + 1} of 8`;
       const stBadge = document.getElementById("stage-status-badge");
       stBadge.textContent = done ? (ar ? "مكتملة ✓" : "Completed ✓") : sp.ready ? (ar ? "جاهزة للإكمال والانتقال" : "Ready to complete") : (ar ? "قيد العمل" : "In Progress");
       stBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${done ? "bg-emerald-100 text-emerald-800" : sp.ready ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-700"}`;
@@ -1324,7 +1723,8 @@
       if (s.idx === 3) renderStage4(p);
       if (s.idx === 4) renderStage5(p);
       if (s.idx === 5) renderStage6(p);
-      if (s.idx === 6) renderStage7(p);
+      if (s.idx === 6) renderStagePeerReview(p);
+      if (s.idx === 7) renderStage7(p);
 
       // Gate Footer
       const prevBtn = document.getElementById("prev-stage-btn");
@@ -1334,7 +1734,7 @@
 
       const nextBtn = document.getElementById("complete-next-btn");
       const nextLbl = document.getElementById("complete-next-label");
-      if (s.idx === 6) {
+      if (s.idx === 7) {
         nextLbl.textContent = ar ? "تحميل جميع الملفات (ZIP)" : "Download All Files (ZIP)";
         nextBtn.className = "px-5 py-3 rounded-2xl btn-gold text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 transition";
       } else {
@@ -1506,6 +1906,92 @@
         </div>`).join("");
     }
 
+
+    function renderStagePeerReview(p) {
+      const ar = state.lang === "ar";
+      const pr = ensurePeerReview(p);
+      updateAiStatusUI();
+
+      const decColor = pr.decision === "Accept"
+        ? "bg-emerald-100 text-emerald-900 border-emerald-300"
+        : pr.decision === "Minor Revision"
+        ? "bg-teal-100 text-teal-900 border-teal-300"
+        : pr.decision === "Reject"
+        ? "bg-rose-100 text-rose-900 border-rose-300"
+        : "bg-amber-100 text-amber-900 border-amber-300";
+
+      const blind = pr.blindCheck || checkDoubleBlindLeak(p);
+      document.getElementById("pr-summary-grid").innerHTML = `
+        <div class="glass-card rounded-3xl p-4 space-y-1">
+          <div class="text-[11px] font-bold text-slate-500">${ar ? "قرار رئيس التحرير" : "Editorial Decision"}</div>
+          <div class="inline-flex px-3 py-1 rounded-full border text-xs font-extrabold ${pr.ranAt ? decColor : "bg-slate-100 text-slate-600 border-slate-200"}">${escapeHtml(pr.ranAt ? pr.decision : (ar ? "بانتظار التشغيل" : "Not run yet"))}</div>
+        </div>
+        <div class="glass-card rounded-3xl p-4 space-y-1">
+          <div class="text-[11px] font-bold text-slate-500">${ar ? "متوسط التقييم" : "Overall Score"}</div>
+          <div class="text-2xl font-extrabold text-slate-900">${pr.overallScore != null ? `${pr.overallScore}<span class="text-xs text-slate-500">/10</span>` : "—"}</div>
+        </div>
+        <div class="glass-card rounded-3xl p-4 space-y-1">
+          <div class="text-[11px] font-bold text-slate-500">${ar ? "فحص إخفاء الهوية للتحكيم" : "Double-Blind Check"}</div>
+          <div class="text-xs font-extrabold ${blind.ok ? "text-emerald-700" : "text-rose-700"}">${blind.ok ? (ar ? "سليم ✓ لم يُرصد تسرب بيانات" : "Clean ✓ No leaks detected") : (ar ? `⚠️ رُصد ${blind.issues.length} تسرب بيانات` : `⚠️ ${blind.issues.length} leak(s) detected`)}</div>
+        </div>`;
+
+      const revGrid = document.getElementById("pr-reviewers-grid");
+      if (!pr.ranAt) {
+        revGrid.innerHTML = `<div class="lg:col-span-2 glass-card rounded-3xl p-8 text-center space-y-2">
+          <div class="text-sm font-extrabold text-slate-800">${ar ? "لجنة التحكيم جاهزة لمراجعة بحثك" : "Review committee ready"}</div>
+          <p class="text-xs text-slate-500">${ar ? "اضغط زر «تشغيل لجنة التحكيم (4 وكلاء)» بالأعلى ليقوم كل محكم بإصدار تقريره المستقل." : "Click Run Review Committee above to generate independent reports."}</p>
+        </div>`;
+      } else {
+        const editorCard = `
+          <div class="lg:col-span-2 rounded-3xl bg-[#FFFBEB] border border-amber-300 p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-extrabold text-amber-950 flex items-center gap-2"><i data-lucide="gavel" class="w-4 h-4 text-amber-700"></i>${ar ? "ملخص رئيس التحرير (Meta-Reviewer)" : "Editor-in-Chief Summary"}</div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${pr.mode === "gemini-helium" ? "bg-indigo-100 text-indigo-800" : "bg-slate-200 text-slate-700"}">${pr.mode === "gemini-helium" ? "Gemini Helium" : "Local Audit"}</span>
+            </div>
+            <p class="text-xs text-amber-950 leading-relaxed" dir="auto">${escapeHtml(pr.editorSummary)}</p>
+          </div>`;
+        const cards = (pr.reviewers || []).map(r => `
+          <div class="glass-card rounded-3xl p-5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="${escapeHtml(r.icon || "user-check")}" class="w-4 h-4 text-teal-700 shrink-0"></i><span>${escapeHtml(r.role)}</span></div>
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900 text-[11px] font-extrabold shrink-0">${escapeHtml(String(r.score ?? "-"))}/10</span>
+            </div>
+            ${(r.strengths || []).length ? `<div class="space-y-1"><div class="text-[10px] font-bold text-emerald-700">${ar ? "نقاط القوة" : "Strengths"}</div><ul class="list-disc list-inside text-[11px] text-slate-700 space-y-0.5">${r.strengths.map(x => `<li dir="auto">${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+            ${(r.major || []).length ? `<div class="space-y-1"><div class="text-[10px] font-bold text-rose-700">${ar ? "ملاحظات جوهرية (Major)" : "Major Comments"}</div><ul class="list-disc list-inside text-[11px] text-rose-900 space-y-0.5">${r.major.map(x => `<li dir="auto">${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+            ${(r.minor || []).length ? `<div class="space-y-1"><div class="text-[10px] font-bold text-amber-700">${ar ? "ملاحظات فرعية (Minor)" : "Minor Comments"}</div><ul class="list-disc list-inside text-[11px] text-slate-700 space-y-0.5">${r.minor.map(x => `<li dir="auto">${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+          </div>`).join("");
+        revGrid.innerHTML = editorCard + cards;
+      }
+
+      const ckBox = document.getElementById("pr-checklist-box");
+      if (!(pr.actionItems || []).length) {
+        ckBox.innerHTML = `<div class="text-xs text-slate-500 py-2">${ar ? "ستظهر قائمة التعديلات تلقائياً بعد تشغيل لجنة التحكيم." : "Revision items will appear after running the committee."}</div>`;
+      } else {
+        ckBox.innerHTML = pr.actionItems.map(a => `
+          <button type="button" data-pr-ck="${escapeHtml(a.id)}" class="w-full text-start flex items-start gap-2.5 px-3.5 py-2.5 rounded-2xl border text-xs transition ${a.done ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-[#FAF8F5] border-[#E7E2D8] text-slate-800"}">
+            <i data-lucide="${a.done ? "check-circle-2" : "circle"}" class="w-4 h-4 mt-0.5 shrink-0 ${a.done ? "text-emerald-600" : "text-slate-400"}"></i>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${a.severity === "major" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}">${a.severity === "major" ? "MAJOR" : "MINOR"}</span>
+                <span class="text-[10px] font-bold text-slate-500">${escapeHtml(a.reviewer)}</span>
+              </div>
+              <div class="font-semibold leading-snug" dir="auto">${escapeHtml(a.comment)}</div>
+            </div>
+          </button>`).join("");
+        ckBox.querySelectorAll("[data-pr-ck]").forEach(b => b.addEventListener("click", () => {
+          const it = pr.actionItems.find(x => x.id === b.dataset.prCk);
+          if (it) {
+            it.done = !it.done;
+            pr.rebuttalText = buildRebuttalText(p, pr.actionItems);
+            save(); render();
+          }
+        }));
+      }
+
+      const rebBox = document.getElementById("pr-rebuttal-box");
+      if (document.activeElement !== rebBox) rebBox.value = pr.rebuttalText || "";
+    }
+
     function renderStage7(p) {
       document.getElementById("s7-all-files-grid").innerHTML = STAGES.map(s => `
         <div class="rounded-2xl bg-[#FAF8F5] border border-[#E7E2D8] p-3.5 flex flex-col justify-between gap-2">
@@ -1604,21 +2090,45 @@
       }).join("");
       box.scrollTop = box.scrollHeight;
     }
-    function sendChat(txt) {
+    async function sendChat(txt) {
       const q = (txt || "").trim(); if (!q) return;
       const p = getP();
       p.chatHistory.push({ role: "user", text: q });
+      document.getElementById("chat-input").value = "";
       const s = STAGES[p.currentStage];
       const sp = getStageProgress(p, p.currentStage);
+      save(); renderChat(p);
+
+      if (aiState.configured) {
+        const placeholder = { role: "assistant", text_ar: "جارٍ التفكير عبر **Gemini Helium**…", text_en: "Thinking with **Gemini Helium**…" };
+        p.chatHistory.push(placeholder);
+        renderChat(p);
+        try {
+          const j = JOURNALS_CATALOG.find(x => x.id === p.selectedJournalId);
+          const reply = await callGeminiHelium({
+            thinkingLevel: "low",
+            systemInstruction: `You are ScholarFlow Studio's helpful academic publishing guide for a beginner researcher. Reply concisely in ${state.lang === "ar" ? "Arabic" : "English"}. Current Stage: ${s.idx + 1}/8 (${s.ar}). Stage status: ${sp.msg}. Selected Journal: ${j ? j.name : "None"}. Paper Title: ${p.title}. Abstract snippet: ${(p.abstractText || p.originalText || "").slice(0, 1200)}`,
+            prompt: q
+          });
+          placeholder.text_ar = reply;
+          placeholder.text_en = reply;
+          save(); renderChat(p);
+          return;
+        } catch {
+          p.chatHistory.pop();
+        }
+      }
+
       let ar = `أنت الآن في **المرحلة ${s.idx + 1}: ${s.ar}** (${sp.pct}%).\n**المطلوب لفتح التالية:** ${sp.msg}\n**ملف هذه المرحلة:** \`${p.runId}_${s.fileBase}.doc\` ويُنزَّل تلقائياً فور الإكمال.`;
       let en = `You are in **Stage ${s.idx + 1}: ${s.en}** (${sp.pct}%).\n**Required:** ${sp.msg}`;
       if (/ملف|تحميل|zip|file/i.test(q)) {
-        ar = `كل مرحلة تنشئ ملفها الخاص وتُنزّله تلقائياً عند إكمالها:\n` + STAGES.map(x => `• ${x.idx + 1}: ${x.use_ar}`).join("\n") + `\nوفي المرحلة 7 تحملها كلها في **ZIP واحد**.`;
+        ar = `كل مرحلة تنشئ ملفها الخاص وتُنزّله تلقائياً عند إكمالها:\n` + STAGES.map(x => `• ${x.idx + 1}: ${x.use_ar}`).join("\n") + `\nوفي المرحلة 8 تحملها كلها في **ZIP واحد**.`;
+      } else if (/تحكيم|محكم|review|committee/i.test(q)) {
+        ar = `في **المرحلة 7 (التحكيم المحاكي)** اضغط **«تشغيل لجنة التحكيم (4 وكلاء)»** لتحليل بحثك عبر 3 محكمين ورئيس التحرير قبل التقديم النهائي.`;
       } else if (/مرجع|8|doi|استبدال|ref/i.test(q)) {
-        ar = `في **المرحلة 5 (التنسيق والمراجع)** ستجد زر **«استبدال»** الأحمر بجانب المرجع #8؛ اضغطه واختر أحد البدائل الموثّقة بـ DOI (أو ابحث في Crossref).`;
+        ar = `في **المرحلة 5 (التنسيق والمراجع)** ستجد زر **«استبدال»** الأحمر بجانب أي مرجع غير مطابق؛ اضغطه واختر أحد البدائل الموثّقة بـ DOI (أو ابحث في Crossref).`;
       }
       p.chatHistory.push({ role: "assistant", text_ar: ar, text_en: en });
-      document.getElementById("chat-input").value = "";
       save(); renderChat(p);
     }
 
@@ -1658,7 +2168,7 @@
     document.getElementById("complete-next-btn").addEventListener("click", () => {
       const p = getP();
       const idx = p.currentStage;
-      if (idx === 6) { downloadAllZip(); return; }
+      if (idx === 7) { downloadAllZip(); return; }
       const sp = getStageProgress(p, idx);
       if (!sp.ready) {
         showToast(sp.msg);
@@ -1915,7 +2425,94 @@
     document.getElementById("export-copy").addEventListener("click", () => copyText(document.getElementById("export-ta").value));
     document.getElementById("export-dl").addEventListener("click", () => triggerDownload(`${getP().runId}_backup`, JSON.stringify(getP(), null, 2), "json"));
 
+
+    // Gemini Helium: Stage 2 AI Proofreading
+    document.getElementById("ai-proofread-btn").addEventListener("click", async () => {
+      const p = getP();
+      const ar = state.lang === "ar";
+      const txt = (p.originalText || p.revisedText || "").trim();
+      if (txt.length < 30) { showToast(ar ? "أضف نص البحث أولاً في المرحلة 1." : "Add manuscript text first."); return; }
+      if (!aiState.configured) {
+        showToast(ar ? "أضف GEMINI_API_KEY في Netlify لتفعيل التدقيق الذكي (الوضع المحلي يعمل حالياً)." : "Add GEMINI_API_KEY in Netlify to enable live AI audit.");
+        return;
+      }
+      showToast(ar ? "جارٍ التدقيق العميق عبر Gemini Helium..." : "Running Gemini Helium audit...");
+      try {
+        const raw = await callGeminiHelium({
+          thinkingLevel: "medium",
+          jsonMode: true,
+          systemInstruction: `You are an expert academic copyeditor. Find up to 8 concrete grammar, clarity, numeric-consistency, or style issues. Return STRICT JSON: {"edits":[{"section":string,"original":string,"revised":string,"reason":string}]}. Keep original/revised short and exact.`,
+          prompt: txt.slice(0, 45000)
+        });
+        const parsed = safeJsonParse(raw);
+        const list = parsed?.edits || [];
+        list.forEach((ed, i) => {
+          p.editsData.unshift({
+            id: `HELIUM-${Date.now().toString().slice(-4)}-${i + 1}`,
+            agent: "Gemini Helium",
+            section: ed.section || "General",
+            original: ed.original || "",
+            revised: ed.revised || "",
+            reason_ar: ed.reason || "",
+            reason_en: ed.reason || ""
+          });
+        });
+        logEvent(p, "02_ai_audit", `إضافة ${list.length} ملاحظة تدقيق من Gemini Helium`, `Added ${list.length} AI edits`);
+        save(); render();
+        showToast(ar ? `✅ أُضيف ${list.length} تعديل من Gemini Helium!` : `✅ Added ${list.length} AI edits!`);
+      } catch (err) {
+        showToast(ar ? `تعذر التدقيق الذكي: ${err.message}` : `AI audit error: ${err.message}`);
+      }
+    });
+
+    // Gemini Helium: Stage 4 AI Academic Paraphrase
+    document.getElementById("ai-paraphrase-btn").addEventListener("click", async () => {
+      const p = getP();
+      const ar = state.lang === "ar";
+      const txt = (p.revisedText || p.abstractText || "").trim();
+      if (txt.length < 30) { showToast(ar ? "أضف نصاً لإعادة صياغته أولاً." : "Add text first."); return; }
+      if (!aiState.configured) {
+        showToast(ar ? "أضف GEMINI_API_KEY في Netlify لتفعيل إعادة الصياغة الذكية." : "Add GEMINI_API_KEY in Netlify to enable AI paraphrasing.");
+        return;
+      }
+      showToast(ar ? "جارٍ إعادة الصياغة الأكاديمية عبر Gemini Helium..." : "Paraphrasing with Gemini Helium...");
+      try {
+        const rewritten = await callGeminiHelium({
+          thinkingLevel: "medium",
+          systemInstruction: "You are an academic editor. Paraphrase the text into crisp, publication-grade scholarly prose while preserving EVERY statistic, number, citation marker, and factual meaning verbatim. Output only the revised text with no commentary.",
+          prompt: txt.slice(0, 25000)
+        });
+        if (rewritten && rewritten.trim().length > 20) {
+          p.revisedText = rewritten.trim();
+          const sim = analyzeSim(p);
+          p.plagiarism.scannedAt = new Date().toISOString();
+          p.plagiarism.score = sim.score;
+          logEvent(p, "04_ai_para", `إعادة صياغة ذكية عبر Gemini Helium (${sim.score}%)`, `AI paraphrased`);
+          save(); render();
+          showToast(ar ? `✅ تمت إعادة الصياغة الأكاديمية! المؤشر المحلي: ${sim.score}%` : `✅ Paraphrased! Local score: ${sim.score}%`);
+        }
+      } catch (err) {
+        showToast(ar ? `تعذرت الصياغة الذكية: ${err.message}` : `Error: ${err.message}`);
+      }
+    });
+
+    // Stage 7: Peer Review Committee controls
+    document.getElementById("run-peer-review-btn").addEventListener("click", runPeerReviewCommittee);
+    document.getElementById("pr-check-all-btn").addEventListener("click", () => {
+      const pr = ensurePeerReview(getP());
+      pr.actionItems.forEach(a => a.done = true);
+      pr.rebuttalText = buildRebuttalText(getP(), pr.actionItems);
+      save(); render();
+    });
+    document.getElementById("pr-rebuttal-box").addEventListener("input", e => {
+      ensurePeerReview(getP()).rebuttalText = e.target.value;
+      save();
+    });
+    document.getElementById("copy-rebuttal-btn").addEventListener("click", () => copyText(document.getElementById("pr-rebuttal-box").value));
+
     applyI18n();
+    checkAiAvailability();
+
   </script>
 </body>
 </html>
