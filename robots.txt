@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-Sitemap: https://glistening-squirrel-d580aa.netlify.app/sitemap.xml

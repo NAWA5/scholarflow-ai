@@ -1,0 +1,28 @@
+{
+  "name": "scholarflow-ai",
+  "version": "5.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "dev": "npm run build && npm start",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/ibm-plex-sans-arabic": "6.0.0",
+    "diff": "10.0.1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "lucide": "0.460.0",
+    "postcss": "8.5.35",
+    "tailwindcss": "3.4.19"
+  },
+  "type": "module",
+  "devDependencies": {
+    "mammoth": "1.13.1"
+  }
+}
